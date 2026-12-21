@@ -617,6 +617,24 @@ textarea{min-height:80px;resize:vertical}
 #bbn{display:block;font:800 20px/1.1 var(--display)}
 #bbm{display:block;color:var(--muted);font-size:14px}
 .bobo+.tal{padding-top:56px}
+.bbcar{margin:0 0 14px;padding:12px;border:2px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.bbch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bbch .pills{padding:0}
+.bbch small{color:var(--muted);font-weight:600;font-size:12.5px}
+.bbcg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bbtog{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:8px 12px;border:2px solid var(--line);background:var(--surface);border-radius:14px;cursor:pointer;text-align:left;color:var(--ink);font:600 13.5px var(--body)}.bbtog small{display:block;font-weight:500;font-size:12px;color:var(--muted)}.bbtog[aria-pressed="true"]{border-color:var(--accent)}.bbsw{flex:none;position:relative;width:38px;height:22px;border-radius:99px;background:var(--line);transition:background .2s}.bbsw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--spring)}.bbtog[aria-pressed="true"] .bbsw{background:var(--accent)}.bbtog[aria-pressed="true"] .bbsw::after{transform:translateX(16px)}
+.bbchip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 11px;font:600 12.5px var(--body);color:var(--muted);cursor:pointer}
+.bbchip[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.bbcq{flex:1 1 110px;min-width:90px;min-height:32px!important;padding:4px 12px!important;border-radius:99px!important;font-size:13px}
+.bbcw{display:flex;align-items:center;gap:6px}
+.bbcn{flex:none;width:34px;height:34px;font:800 20px/1 var(--body)}
+.bbcs{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;scrollbar-width:thin}
+.bbci{width:86px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border:2px solid transparent;border-radius:16px;background:var(--surface);cursor:pointer;transition:transform .2s var(--spring),border-color .15s}
+.bbci:hover{transform:translateY(-3px)}
+.bbci img{width:70px;height:70px;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px rgba(60,40,90,.18))}
+.bbci span{font:600 11px/1.2 var(--body);text-align:center;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+.bbci.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.bbci.on span{color:var(--ink)}
 /* Lista desplegable y diseño más grande */
 #bobo .wrap,#taller .wrap{max-width:1260px}
 #taller .ed{grid-template-columns:minmax(0,1.65fr) minmax(300px,.8fr);gap:22px}
@@ -652,7 +670,7 @@ textarea{min-height:80px;resize:vertical}
 </style>
 <section class="tal bobo" id="bobo"><div class="wrap">
   <h2>Crea tu globo bobo</h2>
-  <p class="ls">Elige la caja, el color y la textura. Después llena el globo transparente, ponle tus cintas y escribe tu frase en vinilo. Todo se ve al instante.</p>
+  <p class="ls">Elige en el carrusel el peluche que va adentro y los globos temáticos que lo acompañan. Después elige la caja, el color y la textura, llena el globo transparente, ponle tus cintas y escribe tu frase en vinilo. Todo se ve al instante.</p>
   <div class="ed">
     <div class="edv" id="bbv">
       <div class="bbtb"><div class="edb"><button type="button" class="btn sm" id="bbsur">Sorpréndeme</button><button type="button" class="btn sm" id="bbrst">Empezar de nuevo</button></div><span class="edtip">Cambia las piezas abajo y mira el resultado aquí.</span></div>
@@ -1742,12 +1760,19 @@ const BBFILL={viruta:['Viruta de papel',1500],bombones:['Bombones',4000],nada:['
 const BBTINT={clear:['Transparente','#ffffff',0],rosa:['Cristal rosa','#f2a9c6',500],celeste:['Cristal celeste','#9ccdf2',500],lila:['Cristal lila','#c7b0ee',500],humo:['Humo','#8d8c9c',800]};
 const BBCONT={peluche:['Peluche'],minis:['Mini globos'],plumas:['Plumas'],confeti:['Confeti'],flores:['Flores'],estrellas:['Estrellas foil']};
 const BBPL={camel:['Camel','#c9965a'],crema:['Crema','#efdcbc'],blanco:['Blanco','#f6f3ee'],rosa:['Rosado','#f2b6cb'],gris:['Gris','#aaa7b4'],cafe:['Café','#8a5a3b']};
-const BBPLP=9000,BBPLA=1500;
+const BBPLP=9000,BBPLA=1500,BBTEMP=3500;
+/* Modelos con foto (carpetas img/catalogo/peluches y img/catalogo/globos): clave, nombre, ancho, alto, grupos */
+const BBPELS=[["p237","Bulldog ojos azules",346,420,"perros"],["p236","Bulldog serio",278,420,"perros"],["p304","Caballo camiseta 5",303,420,"otros"],["p265","Capibara jardinera",324,420,"otros"],["p278","Capibara verde",297,420,"otros"],["p301","Chanchito",359,420,"otros"],["p302","Chanchito disfraz rosado",304,420,"otros"],["p303","Chanchito disfraz tiburón",348,420,"otros"],["p298","Cojín hamburguesa",420,369,"otros"],["p297","Cojín patita",420,402,"otros"],["p296","Conejita con zanahoria",287,420,"otros"],["p295","Dinosaurio azul",386,420,"otros"],["p293","Elefante rosado",394,420,"otros"],["p292","Erizo con manzana",343,420,"otros"],["p291","Gata blanca con lazo",308,420,"gatos"],["p290","Gatito disfraz chanchito",352,420,"gatos"],["p285","Gatito disfraz conejo",387,420,"gatos"],["p289","Gatito disfraz naranja",265,420,"gatos"],["p284","Gatito disfraz rana",371,420,"gatos"],["p288","Gatito disfraz tiburón",370,420,"gatos"],["p283","Gato enojado",305,420,"gatos"],["p286","Gato gris gordito",420,420,"gatos"],["p282","Gorila",420,401,"otros"],["p274","Gorila con plátano",412,420,"otros"],["p231","Hamburguesa con carita",356,420,"otros"],["p300","Jigglypuff",419,420,"otros"],["p280","Jirafa",260,420,"otros"],["p279","Jirafa chica",216,420,"otros"],["p281","Jirafa manchas",260,420,"otros"],["p276","Leopardo",402,420,"gatos"],["p277","León",340,420,"gatos"],["p229","León de pie",359,420,"otros"],["p273","Monstruo azul",302,420,"otros"],["p305","Muñeco arándano",420,415,"otros"],["p240","Osito blanco con cuello",342,420,"osos"],["p299","Osito rosado",310,420,"osos"],["p256","Oso blanco con frutilla",311,420,"osos"],["p269","Oso blanco grande",370,420,"osos"],["p268","Oso blanco hamburguesa",381,420,"osos"],["p267","Oso blanco jardinera",344,420,"osos"],["p270","Oso blanco navideño",300,420,"osos"],["p266","Oso bufanda amarilla",309,420,"osos"],["p264","Oso café con lazo",373,420,"osos"],["p262","Oso chocolate con lazo",382,420,"osos"],["p263","Oso con manzana",283,420,"osos"],["p259","Oso corazón con alas",306,420,"osos"],["p271","Oso delantal bear",337,420,"osos"],["p254","Oso Happy",358,420,"osos"],["p253","Oso jardinera rayas",355,420,"osos"],["p255","Oso navideño",308,420,"osos"],["p261","Oso polerón amarillo",354,420,"osos"],["p260","Oso polerón café",359,420,"osos"],["p250","Oso rosado",337,420,"osos"],["p258","Oso sweater azul",357,420,"osos"],["p252","Oso sweater naranja",373,420,"osos"],["p257","Oso sweater rayas",370,420,"osos"],["p251","Oso sweater rojo",379,420,"osos"],["p272","Ovejita con flor",356,420,"otros"],["p275","Ovejita rosada",298,420,"otros"],["p249","Palta con conejito",320,420,"otros"],["p246","Palta con oso",335,420,"otros"],["p248","Palta gorro amarillo",343,420,"otros"],["p247","Palta gorro conejo",288,420,"otros"],["p245","Panda acostado",420,244,"otros"],["p242","Panda gordito",404,420,"otros"],["p244","Panda jardinera",343,420,"otros"],["p243","Panda rojo",361,420,"otros"],["p217","Panda sentado",349,420,"otros"],["p239","Pelota de básquetbol",368,420,"otros"],["p230","Perrito café y blanco",341,420,"perros"],["p238","Perrito crespo blanco",351,420,"perros"],["p241","Perrito hamburguesa",377,420,"perros"],["p235","Perrito orejas negras",420,419,"perros"],["p233","Perro blanco orejas celestes",367,420,"perros"],["p234","Perro chef",360,420,"perros"],["p294","Perro gris",378,420,"perros"],["p232","Perro gris parado",307,420,"perros"],["p228","Pingüino con flor",320,420,"otros"],["p227","Pollito",306,420,"otros"],["p226","Pug polerón rosado",410,420,"perros"],["p287","Rana con lazo",370,420,"otros"],["p225","Schnauzer con dona",300,420,"perros"],["p222","Shiba con abejita",331,420,"perros"],["p224","Shiba con abejita 2",301,420,"perros"],["p221","Squirtle",321,420,"otros"],["p223","Squirtle 2",339,420,"otros"],["p220","Stitch",357,420,"otros"],["p218","Tigre",377,420,"otros"],["p219","Tigre de lado",315,420,"otros"]];
+const BBTEMS=[["t061","Abeja",300,293,"animales"],["t216","Anillo de diamante",185,300,"amor|formas"],["t215","Arcoíris",300,263,"formas"],["t020","Arcoíris con nubes",300,223,"formas"],["t214","Arcoíris con nubes 2",300,222,"formas"],["t008","Auto amarillo",300,219,"vehiculos"],["t213","Auto amarillo 2",300,228,"vehiculos"],["t211","Auto de carrera",300,157,"vehiculos"],["t057","Auto de policía",300,212,"vehiculos"],["t212","Auto de policía 2",300,162,"vehiculos"],["t051","Avión",300,176,"vehiculos"],["t144","Bautizo",300,157,"bebe|frases"],["t154","Bienvenida dorado",300,94,"frases"],["t153","Bienvenida plateado",300,87,"frases"],["t123","Bienvenido, te extrañamos",249,300,"frases"],["t124","Bienvenido, te extrañamos 2",251,300,"frases"],["t036","Bigote",300,123,"formas"],["t210","Bigote 2",300,124,"formas"],["t021","Botella de champaña",104,300,"formas"],["t208","Botella de champaña dorada",121,300,"formas"],["t207","Botella smoking",116,300,"formas"],["t034","Botella Te quiero",107,300,"amor|frases"],["t206","Caballito de mar",162,300,"animales"],["t058","Camaleón",300,278,"animales"],["t204","Camión rojo",300,258,"vehiculos"],["t203","Canasta de flores",294,300,"formas"],["t019","Cangrejo",300,236,"animales"],["t201","Cangrejo 2",300,187,"animales"],["t027","Caracol",261,300,"animales"],["t200","Caracol 2",290,300,"animales"],["t198","Carrito de golf",300,256,"vehiculos"],["t023","Carro bomba",300,224,"vehiculos"],["t055","Carro bomba con cara",300,250,"vehiculos"],["t056","Carruaje de princesa",300,259,"vehiculos"],["t197","Casino",300,183,"formas"],["t038","Castillo de princesa",222,300,"formas"],["t035","Cebra",165,300,"animales"],["t196","Cebra cara",210,300,"animales"],["t048","Chupete",185,300,"bebe"],["t195","Chupetes Te amo",291,300,"amor|frases"],["t050","Coche de bebé",271,300,"bebe"],["t014","Cohete",189,300,"vehiculos"],["t180","Cohete espacial cuadrado",295,300,"vehiculos"],["t011","Cola de sirena",163,300,"formas"],["t193","Cola de sirena 2",171,300,"formas"],["t192","Concha de mar",285,300,"formas"],["t188","Conejita rosada",155,300,"animales"],["t002","Conejito",166,300,"animales"],["t133","Conejito con corbata",179,300,"animales"],["t191","Conejito orejas de lunares",200,300,"animales"],["t190","Conejo con lazo",209,300,"animales"],["t187","Conejo de Pascua",162,300,"animales"],["t013","Control de videojuego",300,194,"vehiculos"],["t186","Control Level Up Birthday",300,193,"cumple|vehiculos"],["t185","Corazón Love You",279,300,"amor|frases"],["t184","Corazón rosado",300,275,"amor|formas"],["t012","Corona celeste",300,270,"formas"],["t183","Corona celeste 2",300,283,"formas"],["t181","Cupcake Feliz cumpleaños",235,300,"cumple|frases"],["t037","Dinosaurio amarillo",263,300,"animales"],["t179","Dinosaurio bebé",204,300,"animales"],["t032","Dinosaurio cuello largo",300,293,"animales"],["t017","Dinosaurio verde",196,300,"animales"],["t178","Dinosaurio verde 2",300,202,"animales"],["t024","Dulce",300,179,"formas"],["t202","Dulce arcoíris",300,181,"formas"],["t182","Eres lo mejor",293,300,"frases"],["t194","Eres lo mejor 2",297,300,"frases"],["t169","Estrella con estrellas",288,300,"formas"],["t005","Estrella de mar",295,300,"animales"],["t171","Estrella de mar 2",297,300,"animales"],["t173","Estrella explosión",277,300,"formas"],["t172","Estrella Feliz cumpleaños",293,300,"cumple|frases"],["t175","Estrella Feliz cumpleaños 2",286,300,"cumple|frases"],["t174","Estrella negra",300,294,"formas"],["t152","Felicidades",300,148,"frases"],["t151","Feliz Aniversario",300,187,"amor|frases"],["t165","Feliz cumpleaños colores",226,300,"cumple|frases"],["t125","Feliz cumpleaños estrellas",273,300,"cumple|frases"],["t138","Feliz cumpleaños flores",267,300,"cumple|frases"],["t042","Feliz cumpleaños globos",257,300,"cumple|frases"],["t176","Feliz cumpleaños sirena",271,300,"cumple|frases"],["t150","Feliz Día arcoíris",300,120,"frases"],["t168","Feliz Día del Niño",283,300,"frases"],["t209","Feliz Día del Niño cuadrado",225,300,"frases"],["t167","Feliz Día Mamá",276,300,"frases"],["t149","Feliz Día rojo",300,93,"frases"],["t006","Flamenco",190,300,"animales"],["t166","Flamenco con corona",300,300,"animales"],["t033","Gatita",211,300,"animales"],["t164","Get Well Soon",257,300,"frases"],["t028","Globo aerostático",180,300,"vehiculos"],["t163","Globo aerostático Love",223,300,"amor"],["t129","Happy Birthday cohete",257,300,"cumple"],["t160","Happy Easter",277,300,"frases"],["t018","Helado",120,300,"formas"],["t162","Helado con carita",121,300,"formas"],["t161","Helado Have a sweet day",163,300,"frases"],["t043","Helicóptero",300,244,"vehiculos"],["t159","Jarra de cerveza",207,300,"formas"],["t039","Jirafa",157,300,"animales"],["t041","Koala",300,235,"animales"],["t158","Labial",115,300,"formas"],["t157","Langosta",172,300,"animales"],["t156","Lazo azul",300,226,"formas"],["t155","Letra H dorada",204,300,"frases"],["t052","León",225,300,"animales"],["t148","Love dorado vertical",150,300,"amor|frases"],["t147","Love oro rosa",300,212,"amor|frases"],["t146","Love rojo",300,215,"amor|frases"],["t145","Love rojo vertical",174,300,"amor|frases"],["t016","Luna con estrellas",234,300,"formas"],["t141","Luna con estrellas 2",242,300,"formas"],["t128","Luna dorada",222,300,"formas"],["t053","Mamadera Welcome Baby",122,300,"bebe|frases"],["t029","Mariposa",300,224,"animales"],["t199","Mejórate pronto",285,300,"frases"],["t060","Mono",250,300,"animales"],["t026","Monster truck",300,231,"vehiculos"],["t189","Monstruito orejón",199,300,"animales"],["t022","Monstruo verde",185,300,"animales"],["t140","Monstruo verde 2",168,300,"animales"],["t205","Monstruo verde 3",172,300,"animales"],["t137","Muñequita",192,300,"bebe"],["t001","Oso Love",261,300,"amor|animales"],["t134","Oso Love café",266,300,"amor|animales"],["t004","Panda",206,300,"animales"],["t132","Patín arcoíris",232,300,"formas"],["t136","Patín arcoíris 2",235,300,"formas"],["t031","Pelota de básquetbol",253,300,"formas"],["t131","Pelota de básquetbol 2",242,300,"formas"],["t135","Pelota de básquetbol 3",248,300,"formas"],["t130","Pelota de béisbol",238,300,"formas"],["t054","Perezoso Happy Birthday",246,300,"cumple"],["t059","Perezoso Happy Birthday 2",255,300,"cumple"],["t170","Pterodáctilo",300,252,"animales"],["t025","Que tengas un feliz viaje",247,300,"frases"],["t127","Ramo de estrellas",223,300,"cumple"],["t046","Ramo de globos",207,300,"cumple"],["t126","Redondo arcoíris rosado",260,300,"formas"],["t139","Redondo arcoíris rosado 2",258,300,"formas"],["t040","Retroexcavadora",300,199,"vehiculos"],["t030","Scooter rojo",300,208,"vehiculos"],["t142","Set dinosaurios",232,300,"cumple|animales"],["t015","Sol guiñando",300,293,"formas"],["t143","Te amo dorado",300,107,"amor|frases"],["t047","Tiburón",300,255,"animales"],["t010","Torta de cumpleaños",212,300,"cumple"],["t045","Tren",300,227,"vehiculos"],["t049","Triceratops",300,210,"animales"],["t177","Triceratops café",300,147,"animales"],["t009","Vaca",226,300,"animales"],["t044","Vaca sentada",222,300,"animales"],["t007","Vaso Happy Birthday",151,300,"cumple"],["t003","Zorro",213,300,"animales"]];
+const BBPELM=Object.fromEntries(BBPELS.map(x=>[x[0],x])),BBTEMM=Object.fromEntries(BBTEMS.map(x=>[x[0],x]));
+const bbSrc=(t,k)=>'img/catalogo/'+(t==='pel'?'peluches':'globos')+'/'+k+'.webp';
+const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros','Perros'],['otros','Otros']],tem:[['todos','Todos'],['cumple','Cumpleaños'],['amor','Amor'],['frases','Frases y letras'],['animales','Animales'],['vehiculos','Vehículos y juegos'],['bebe','Bebé'],['formas','Formas y más']]};
+const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
 const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:'#ece4fb'};
 const BBRS={rizada:['Rizada','Fina y con rulos'],saten:['Satén','Ancha y lisa'],mixta:['Mixta','Rizadas y de satén']};
 const bbBlank=()=>({tab:'base',shape:'cuadrada',bsize:'M',tex:'terciopelo',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
  inch:26,tint:'clear',bg:'crema',
- cont:{peluche:false,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosa','turquesa','amarillo'],amount:62,
+ cont:{peluche:true,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pel:'p264',tems:['t172','t184'],temOn:true,car:'pel',cg:'todos',cq:'',pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosa','turquesa','amarillo'],amount:62,
  ribStyle:'rizada',ribN:6,ribCols:['rosa','dorado','blanco'],len:120,knotBow:true,knotBowc:'dorado',tassel:false,tasselc:'rosa',
  text:'Feliz cumple',font:'script',vc:'dorado',tsize:100,msg:''});
 let BB=bbBlank();
@@ -2014,7 +2039,11 @@ function bbScene(B,pre){
   ps.forEach((q,i)=>{const p=place(q),col=pal[(i+1)%pal.length],rr=(13+q.w*8)*k;
    lay.push([p[1]+20,`<g transform="translate(${bbN(p[0])} ${bbN(p[1])}) rotate(${bbN((q.z-.5)*70)})"><path d="${bbStar(rr)}" fill="${bbMetal(col,gd,pre)}" stroke="${bbSh(col,-.45)}" stroke-width=".8" stroke-linejoin="round"/><path d="M${bbN(-rr*.2)} ${bbN(-rr*.3)}L0 ${bbN(-rr*.8)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/></g>`])});
  }
- if(B.cont.peluche)lay.push([1e5,bbTeddy(B,bx,by,ry,pre,gd)]);
+ if(B.cont.peluche){const m=BBPELM[B.pel];
+  if(m){let h=ry*1.3,w=h*m[2]/m[3];if(w>rx*1.55){w=rx*1.55;h=w*m[3]/m[2]}const yb2=by+ry*.9;
+   const sh2=gd(pre+'psh',`<filter id="${pre}psh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>`);
+   lay.push([1e5,`<ellipse cx="${bbN(bx)}" cy="${bbN(yb2-4)}" rx="${bbN(w*.42)}" ry="${bbN(h*.05)}" fill="#000" opacity=".18" filter="${sh2}"/><image href="${bbSrc('pel',B.pel)}" x="${bbN(bx-w/2)}" y="${bbN(yb2-h)}" width="${bbN(w)}" height="${bbN(h)}" preserveAspectRatio="xMidYMax meet"/>`])}
+  else lay.push([1e5,bbTeddy(B,bx,by,ry,pre,gd)]);}
  lay.sort((a,b)=>a[0]-b[0]);inside=lay.map(l=>l[1]).join('');
  /* nudo */
  const kn=`<path d="M${bbN(bx-6)} ${bbN(by+ry-1)}L${bbN(bx+6)} ${bbN(by+ry-1)}L${bbN(bx+3.5)} ${bbN(by+ry+9)}Q${bbN(bx)} ${bbN(by+ry+12)} ${bbN(bx-3.5)} ${bbN(by+ry+9)}Z" fill="${tin?bbSh(tint,.1):'#eef3f8'}" fill-opacity=".92" stroke="${tin?bbSh(tint,-.3):'#a9b5c4'}" stroke-width="1"/><path d="M${bbN(bx-3)} ${bbN(by+ry+1)}L${bbN(bx-2)} ${bbN(by+ry+8)}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>`;
@@ -2045,7 +2074,13 @@ function bbScene(B,pre){
  const gFl=gd(pre+'fl',`<linearGradient id="${pre}fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bbSh(bgc,-.09)}"/><stop offset="1" stop-color="${bbSh(bgc,-.2)}"/></linearGradient>`);
  const gSh=gd(pre+'gs',`<filter id="${pre}gs" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>`);
  const shW=B.shape==='cuadrada'?fw*.62+30:fw*.58+8;
- const scene=(B.nobg?'':`<rect x="-700" y="0" width="2000" height="760" fill="${gBg}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="${760-yb+8}" fill="${gFl}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="3" fill="#fff" opacity=".4"/>`)+`<ellipse cx="${bbN(cx+(B.shape==='cuadrada'?20:8))}" cy="${bbN(yb+2)}" rx="${bbN(shW)}" ry="14" fill="#3b3050" opacity=".3" filter="${gSh}"/>${back}${fill}${rib}${tass}${balloon}${bowK}${front}${bandF}${boxTx}${boxBow}`;
+ let temG='';
+ {const SL=[[-1,-.22],[1,-.16],[-.5,-1.02]],list=bbTL(B);
+  list.forEach((k,i)=>{const m=BBTEMM[k],ar=m[2]/m[3];let th=ry*.66,tw=th*ar;if(tw>rx*1.05){tw=rx*1.05;th=tw/ar}
+   const sl=SL[i];let cxT=bx+sl[0]*(rx*(i===2?.55:1)+tw*.42),cyT=by+sl[1]*ry;cxT=clamp(cxT,tw/2+6,594-tw/2);const yTop=Math.max(58,cyT-th/2);
+   const sx=cxT,sy=yTop+th*.96,ex=ox+(i===0?-14:i===1?14:0),ey=oy-4;
+   temG+=`<path d="M${bbN(sx)} ${bbN(sy)} Q${bbN((sx+ex)/2+(i===1?-18:18))} ${bbN((sy+ey)/2)} ${bbN(ex)} ${bbN(ey)}" stroke="#9a8fb0" stroke-width="1.3" fill="none" opacity=".8"/><image href="${bbSrc('tem',k)}" x="${bbN(cxT-tw/2)}" y="${bbN(yTop)}" width="${bbN(tw)}" height="${bbN(th)}" preserveAspectRatio="xMidYMid meet"/>`})}
+ const scene=(B.nobg?'':`<rect x="-700" y="0" width="2000" height="760" fill="${gBg}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="${760-yb+8}" fill="${gFl}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="3" fill="#fff" opacity=".4"/>`)+`<ellipse cx="${bbN(cx+(B.shape==='cuadrada'?20:8))}" cy="${bbN(yb+2)}" rx="${bbN(shW)}" ry="14" fill="#3b3050" opacity=".3" filter="${gSh}"/>${back}${fill}${temG}${rib}${tass}${balloon}${bowK}${front}${bandF}${boxTx}${boxBow}`;
  return`<defs>${D.join('')}</defs>${scene}`;
 }
 function bbTile(tex,c){
@@ -2070,7 +2105,8 @@ function bbPrice(B){
  if(B.cont.confeti)add('Confeti metálico',1500);
  if(B.cont.flores)add(`Flores ×${cnt.flores}`,cnt.flores*900);
  if(B.cont.estrellas)add(`Estrellas foil ×${cnt.estrellas}`,cnt.estrellas*600);
- if(B.cont.peluche)add(`Peluche ${(BBPL[B.pc]||BBPL.camel)[0].toLowerCase()}${B.pacc==='monio'?' con moño':B.pacc==='corbatin'?' con corbatín':''}`,BBPLP+(B.pacc&&B.pacc!=='ninguno'?BBPLA:0));
+ if(B.cont.peluche){if(BBPELM[B.pel])add(`Peluche: ${BBPELM[B.pel][1].toLowerCase()}`,BBPLP);else add(`Peluche ${(BBPL[B.pc]||BBPL.camel)[0].toLowerCase()}${B.pacc==='monio'?' con moño':B.pacc==='corbatin'?' con corbatín':''}`,BBPLP+(B.pacc&&B.pacc!=='ninguno'?BBPLA:0));}
+ bbTL(B).forEach(k=>add(`Globo temático: ${BBTEMM[k][1].toLowerCase()}`,BBTEMP));
  add(`Cintas ${BBRS[B.ribStyle][0].toLowerCase()} ×${B.ribN}`,B.ribN*300);
  if(B.knotBow)add('Lazo en el nudo',1500);
  if(B.tassel)add('Borlas',3500);
@@ -2102,6 +2138,17 @@ function bbContDD(){const B=BB,names=Object.entries(BBCONT).filter(([k])=>B.cont
 const bbTog=(k,on,label)=>{const L=BBBOOL[k];return bbDD(k,L[on?1:0],'',L.map((n,i)=>bbItem('bool',k,i,!!on===!!i,'',n)).join(''))};
 const BBALL=['rosa','rosaviejo','fucsia','rojo','burdeos','naranja','durazno','amarillo','menta','salvia','verde','celeste','azul','marino','lila','morado','blanco','arena','negro','crema','cafe','dorado','plata','rosegold'];
 const bbSl=(k,lab,v,min,max,out,step)=>`<div class="lab"><label for="bb_${k}">${lab}</label><output id="bbo_${k}">${out}</output></div><input type="range" id="bb_${k}" data-bbin="${k}" min="${min}" max="${max}" step="${step||1}" value="${v}">`;
+function bbCarItems(){const B=BB,L=B.car==='pel'?BBPELS:BBTEMS,q=(B.cq||'').trim().toLowerCase();
+ return L.filter(x=>q?x[1].toLowerCase().includes(q):(B.cg==='todos'||x[4].split('|').includes(B.cg)))}
+function bbStrip(){const B=BB,t=B.car,it=bbCarItems();
+ if(!it.length)return`<p class="hint" style="margin:8px 4px">No hay modelos con ese nombre.</p>`;
+ return it.map(x=>{const on=t==='pel'?(B.cont.peluche&&B.pel===x[0]):(B.temOn!==false&&(B.tems||[]).includes(x[0]));return`<button type="button" class="bbci${on?' on':''}" data-bb="${t}" data-v="${x[0]}" aria-pressed="${on}" title="${esc(x[1])}"><img src="${bbSrc(t,x[0])}" alt="" loading="lazy" decoding="async"><span>${esc(x[1])}</span></button>`}).join('')}
+function bbCarousel(){const B=BB,t=B.car,sel=t==='pel'?(B.cont.peluche&&BBPELM[B.pel]?BBPELM[B.pel][1]:'Sin peluche'):(B.temOn===false?'Sin globos temáticos':(B.tems||[]).length?(B.tems.length+' de '+BBTEMMAX+' elegidos'):'Ninguno elegido');
+ return`<div class="bbcar"><div class="bbch"><div class="pills" role="tablist" aria-label="Tipo de modelo"><button type="button" class="pill" role="tab" data-bb="carcat" data-v="pel" aria-selected="${t==='pel'}">Peluches</button><button type="button" class="pill" role="tab" data-bb="carcat" data-v="tem" aria-selected="${t==='tem'}">Globos temáticos</button></div><small>${esc(sel)}</small></div>
+ <button type="button" class="bbtog" data-bb="temon" aria-pressed="${B.temOn!==false}"><span class="bbsw" aria-hidden="true"></span><span><b>Incluir globos temáticos</b><small>${B.temOn!==false?'+'+fmt(BBTEMP)+' cada uno, hasta '+BBTEMMAX+' alrededor del bobo':'Solo el globo bobo, sin globos alrededor'}</small></span></button>
+ <div class="bbcg">${BBGRP[t].map(g=>`<button type="button" class="bbchip" data-bb="cargrp" data-v="${g[0]}" aria-pressed="${B.cg===g[0]}">${g[1]}</button>`).join('')}<input type="search" class="bbcq" data-bbin="cq" value="${esc(B.cq||'')}" placeholder="Buscar" aria-label="Buscar modelo"></div>
+ <div class="bbcw"><button type="button" class="ib bbcn" data-bb="carnav" data-v="-1" aria-label="Anteriores">‹</button><div class="bbcs" id="bbcs">${bbStrip()}</div><button type="button" class="ib bbcn" data-bb="carnav" data-v="1" aria-label="Siguientes">›</button></div>
+ <p class="hint" style="margin:6px 2px 0">${t==='pel'?'Toca un peluche para ponerlo dentro del globo. Tócalo otra vez para sacarlo.':'Elige hasta '+BBTEMMAX+' globos temáticos para acompañar al bobo. Toca de nuevo para quitar.'}</p></div>`}
 function bbPanel(){
  const B=BB,pl=$('bbpanel');if(!pl)return;
  const tabs=`<div class="pills" role="tablist" aria-label="Partes del bobo">${BBTABS.map(t=>`<button type="button" class="pill" role="tab" data-bb="tab" data-v="${t[0]}" aria-selected="${B.tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
@@ -2125,7 +2172,7 @@ function bbPanel(){
  }else if(B.tab==='relleno'){
   const c=bbCounts(B.amount);
   h=`<div class="lab"><span>Qué lleva adentro</span></div>${bbContDD()}
-  ${B.cont.peluche?`<div class="lab"><span>Color del peluche</span></div>${(()=>{const sw=c=>`<i class="ddsw" style="background:${c}"></i>`,cp=BBPL[B.pc]||BBPL.camel;return bbDD('pc',cp[0],sw(cp[1]),Object.entries(BBPL).map(([k,v])=>bbItem('set','pc',k,B.pc===k,sw(v[1]),v[0])).join(''))})()}<div class="lab"><span>Detalle del peluche</span></div>${bbOpts('pacc',B.pacc,[['ninguno','Sin detalle','',''],['monio','Moño','','+'+fmt(BBPLA)],['corbatin','Corbatín','','+'+fmt(BBPLA)]])}${B.pacc!=='ninguno'?`<div class="lab"><span>Color del detalle</span></div>${bbSw('paccc',B.paccc,BBALL)}`:''}`:''}
+  ${B.cont.peluche&&BBPELM[B.pel]?`<div class="lab"><span>Peluche</span></div><p class="hint" style="margin:0">${esc(BBPELM[B.pel][1])}. Cámbialo en el carrusel de arriba.</p>`:''}${B.cont.peluche&&!BBPELM[B.pel]?`<div class="lab"><span>Color del peluche</span></div>${(()=>{const sw=c=>`<i class="ddsw" style="background:${c}"></i>`,cp=BBPL[B.pc]||BBPL.camel;return bbDD('pc',cp[0],sw(cp[1]),Object.entries(BBPL).map(([k,v])=>bbItem('set','pc',k,B.pc===k,sw(v[1]),v[0])).join(''))})()}<div class="lab"><span>Detalle del peluche</span></div>${bbOpts('pacc',B.pacc,[['ninguno','Sin detalle','',''],['monio','Moño','','+'+fmt(BBPLA)],['corbatin','Corbatín','','+'+fmt(BBPLA)]])}${B.pacc!=='ninguno'?`<div class="lab"><span>Color del detalle</span></div>${bbSw('paccc',B.paccc,BBALL)}`:''}`:''}
   <div class="lab"><span>Colores del relleno (hasta 4)</span></div>${bbSw('pal',B.pal,COLORS.map(c=>c.id),true)}
   ${bbSl('amount','Cantidad de relleno',B.amount,0,100,bbAmountName(B.amount))}<div class="scale"><span>Poco</span><span>Repleto</span></div>
   <p class="hint" id="bbcn">${bbCntText()}</p>`;
@@ -2150,9 +2197,9 @@ function bbPanel(){
   <p class="hint">Precios de ejemplo para revisar el diseño. Los reales van cuando definas tu lista de materiales y horas.</p>
   <div class="edr"><button type="button" class="btn pri" data-bb="order">Pedir este bobo</button><button type="button" class="btn" data-bb="copy">Copiar pedido</button></div><p class="hint" id="bbmsg" role="status">${esc(B.msg)}</p>`;
  }
- pl.innerHTML=tabs+h;
+ pl.innerHTML=bbCarousel()+tabs+h;
 }
-function bbCntText(){const c=bbCounts(BB.amount),o=[];if(BB.cont.minis)o.push(c.minis+' mini globos');if(BB.cont.plumas)o.push(c.plumas+' plumas');if(BB.cont.confeti)o.push('confeti');if(BB.cont.flores)o.push(c.flores+' flores');if(BB.cont.estrellas)o.push(c.estrellas+' estrellas');if(BB.cont.peluche)o.unshift('un peluche '+(BBPL[BB.pc]||BBPL.camel)[0].toLowerCase());return o.length?'Lleva: '+o.join(', ')+'.':'El globo va vacío. Activa algo arriba para llenarlo.'}
+function bbCntText(){const c=bbCounts(BB.amount),o=[];if(BB.cont.minis)o.push(c.minis+' mini globos');if(BB.cont.plumas)o.push(c.plumas+' plumas');if(BB.cont.confeti)o.push('confeti');if(BB.cont.flores)o.push(c.flores+' flores');if(BB.cont.estrellas)o.push(c.estrellas+' estrellas');if(BB.cont.peluche)o.unshift(BBPELM[BB.pel]?'peluche '+BBPELM[BB.pel][1].toLowerCase():'un peluche '+(BBPL[BB.pc]||BBPL.camel)[0].toLowerCase());return o.length?'Lleva: '+o.join(', ')+'.':'El globo va vacío. Activa algo arriba para llenarlo.'}
 let bbRaf=0;
 function bbDraw(){
  cancelAnimationFrame(bbRaf);
@@ -2178,7 +2225,7 @@ function bbSurprise(){
  BB=Object.assign(bbBlank(),keep,{shape:pick(Object.keys(BBSHAPES)),bsize:pick(Object.keys(BBSZ)),tex:pick(Object.keys(BBTEX)),bc:pick(pastel.slice(0,10)),fill:pick(['viruta','viruta','bombones']),fc:pick(pastel),
   band:Math.random()>.2,bandc:pick(pastel),inch:16+Math.floor(Math.random()*19),tint:pick(Object.keys(BBTINT)),bg:pick(Object.keys(BBBG)),
   cont:{minis:Math.random()>.2,plumas:Math.random()>.6,confeti:Math.random()>.35,flores:Math.random()>.7,estrellas:Math.random()>.7,peluche:Math.random()>.5},pal:many(COLORS.map(c=>c.id),3),amount:30+Math.floor(Math.random()*70),
-  ribStyle:pick(Object.keys(BBRS)),ribN:3+Math.floor(Math.random()*9),ribCols:many(pastel,2),len:70+Math.floor(Math.random()*140),knotBow:Math.random()>.3,knotBowc:pick(pastel),tassel:Math.random()>.65,tasselc:pick(pastel),pc:pick(Object.keys(BBPL)),pacc:pick(['ninguno','monio','corbatin']),paccc:pick(pastel),vc:pick(['dorado','plata','rosegold','blanco'])});
+  ribStyle:pick(Object.keys(BBRS)),ribN:3+Math.floor(Math.random()*9),ribCols:many(pastel,2),len:70+Math.floor(Math.random()*140),knotBow:Math.random()>.3,knotBowc:pick(pastel),tassel:Math.random()>.65,tasselc:pick(pastel),pel:pick(BBPELS)[0],tems:many(BBTEMS.map(x=>x[0]),1+Math.floor(Math.random()*3)),temOn:Math.random()>.25,car:BB.car,cg:'todos',cq:'',pc:pick(Object.keys(BBPL)),pacc:pick(['ninguno','monio','corbatin']),paccc:pick(pastel),vc:pick(['dorado','plata','rosegold','blanco'])});
  if(!Object.values(BB.cont).some(Boolean))BB.cont.minis=true;
  bbPanel();bbDraw();
 }
@@ -2197,10 +2244,16 @@ function initBobo(){
   else if(a==='bool'){BB[k]=v==='1';bbOpen=''}
   else if(a==='tog'){if(k.startsWith('cont:')){const q=k.slice(5);BB.cont[q]=!BB.cont[q]}else BB[k]=!BB[k]}
   else if(a==='multi'){const l=BB[k],i=l.indexOf(v),mx=k==='pal'?4:3;if(i>=0){if(l.length>1)l.splice(i,1)}else{if(l.length>=mx)l.shift();l.push(v)}}
+  else if(a==='carnav'){const st=$('bbcs');if(st)st.scrollBy({left:(+v)*st.clientWidth*.8,behavior:REDUCED()?'auto':'smooth'});return}
+  else if(a==='pel'){if(BB.cont.peluche&&BB.pel===v)BB.cont.peluche=false;else{BB.pel=v;BB.cont.peluche=true}}
+  else if(a==='tem'){if(BB.temOn===false){BB.temOn=true;BB.tems=[]}const l=BB.tems=(BB.tems||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else{if(l.length>=BBTEMMAX)l.shift();l.push(v)}}
+  else if(a==='temon'){BB.temOn=BB.temOn===false;if(BB.temOn){if(!(BB.tems||[]).length)BB.tems=bbBlank().tems.slice();BB.car='tem';BB.cg='todos';BB.cq=''}}
+  else if(a==='carcat'){BB.car=v;BB.cg='todos';BB.cq='';bbOpen=''}
+  else if(a==='cargrp'){BB.cg=v}
   else if(a==='order'){const p=bbPrice(BB);$('dlgt').textContent='Aquí iría el pago';$('dlgp').textContent='Tu globo bobo de ejemplo suma '+fmt(p.total)+'. En la versión real, aquí eliges fecha, comuna y pagas el anticipo.';openDlg();return}
   else if(a==='copy'){const txt=bbSummary();BB.msg='';const m=$('bbmsg');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Pedido copiado.'},()=>{m.textContent='No se pudo copiar desde aquí.'})}catch(x){m.textContent='No se pudo copiar desde aquí.'}return}
   else return;
-  const ol=pl.querySelector('.ddl'),st=ol?ol.scrollTop:0;bbPanel();bbDraw();const nl=pl.querySelector('.ddl');if(nl)nl.scrollTop=st;
+  const ol=pl.querySelector('.ddl'),st=ol?ol.scrollTop:0,cs=$('bbcs'),csl=cs&&(a==='pel'||a==='tem')?cs.scrollLeft:0;bbPanel();bbDraw();const nl=pl.querySelector('.ddl');if(nl)nl.scrollTop=st;const ncs=$('bbcs');if(ncs)ncs.scrollLeft=csl;
   const sel=a==='tab'?`[data-bb="tab"][data-v="${v}"]`:(a==='set'||a==='bool')?`[data-dd="${k}"]`:`[data-bb="${a}"][data-k="${k}"]${v!==undefined?`[data-v="${v}"]`:''}`;
   const nb=pl.querySelector(sel);if(nb&&a!=='tab')nb.focus({preventScroll:true});else if(nb)nb.focus({preventScroll:true});
  });
@@ -2212,7 +2265,7 @@ function initBobo(){
    const o=$('bbo_'+k);
    if(o)o.textContent=k==='inch'?t.value+'"':k==='len'?Math.round(t.value*.6)+' cm':k==='tsize'?t.value+'%':k==='amount'?bbAmountName(+t.value):t.value;
    if(k==='amount'){const c=$('bbcn');if(c)c.textContent=bbCntText()}
-  }else BB[k]=t.value;
+  }else if(k==='cq'){BB.cq=t.value;const st=$('bbcs');if(st){st.innerHTML=bbStrip();st.scrollLeft=0}return}else BB[k]=t.value;
   bbDraw();
  });
  pl.addEventListener('keydown',e=>{if(!bbOpen)return;
@@ -2547,7 +2600,7 @@ function start(d){
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
- if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{})}
+ if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
  if(d&&Array.isArray(d.CART))CART=d.CART.filter(c=>c&&PRODS[c.id]&&c.q>0);COUPON=!!(d&&d.COUPON);
  renderPanel(false);update();initSite();initBobo();initShell();
 }
