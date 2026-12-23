@@ -30,7 +30,7 @@ a{color:inherit}
 html{scroll-padding-top:90px}
 .mm{position:sticky;top:0;z-index:100;padding:10px 14px 0;margin-bottom:-78px;transition:transform .5s var(--spring)}
 .mm.hide{transform:translateY(-130%)}
-.mmw{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 18px;border-radius:22px;background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 14px 34px -18px rgba(60,40,90,.45)}
+.mmw{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 18px;border-radius:22px;background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 14px 34px -18px rgba(60,40,90,.45)}
 .logo{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--display);letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
 .logo svg{width:26px;height:31px;transition:transform .4s var(--spring)}
 .logo:hover svg{transform:rotate(-14deg) translateY(-3px)}
@@ -98,9 +98,9 @@ html{scroll-padding-top:90px}
 .mb.hov .bd{filter:hue-rotate(38deg) saturate(1.25) brightness(1.05)}
 .mb .kn{position:absolute;left:50%;bottom:-7px;width:12px;height:10px;margin-left:-6px;background:var(--c1);clip-path:polygon(50% 0,100% 100%,0 100%);filter:brightness(.82)}
 .mb .st{position:absolute;left:50%;top:100%;width:2px;height:calc(var(--s)*.8);margin-left:-1px;background:linear-gradient(rgba(110,86,140,.5),transparent);transform-origin:50% 0}
-.glass{position:relative;z-index:2;width:min(1060px,100%);display:grid;grid-template-columns:1.06fr .94fr;border-radius:38px;overflow:hidden;background:color-mix(in srgb,#fff 34%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 72%,transparent);box-shadow:0 46px 90px -34px rgba(70,40,110,.55),inset 0 1px 0 rgba(255,255,255,.85)}
-:root[data-theme="dark"] .glass{background:color-mix(in srgb,#fff 9%,transparent);border-color:rgba(255,255,255,.2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glass{background:color-mix(in srgb,#fff 9%,transparent);border-color:rgba(255,255,255,.2)}}
+.glass{position:relative;z-index:2;width:min(1060px,100%);display:grid;grid-template-columns:1.06fr .94fr;border-radius:38px;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.80),rgba(255,247,252,.66));/* sin backdrop-filter: era lo que trababa el scroll (2026-12-23) */border:1px solid color-mix(in srgb,#fff 72%,transparent);box-shadow:0 46px 90px -34px rgba(70,40,110,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+:root[data-theme="dark"] .glass{background:linear-gradient(150deg,rgba(52,40,78,.86),rgba(36,28,56,.80));border-color:rgba(255,255,255,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glass{background:linear-gradient(150deg,rgba(52,40,78,.86),rgba(36,28,56,.80));border-color:rgba(255,255,255,.2)}}
 .sp-l{padding:clamp(26px,4.2vw,56px)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:6px 12px;border-radius:99px;background:var(--glass);font:600 12px var(--body);letter-spacing:.04em}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
@@ -185,7 +185,7 @@ html{scroll-padding-top:90px}
 /* ===== Carro, ficha, menú contextual ===== */
 .cart,.pm{position:fixed;inset:0;z-index:130;pointer-events:none}
 .cart.on,.pm.on{pointer-events:auto}
-.sh{position:absolute;inset:0;background:rgba(40,28,64,.42);opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sh{position:absolute;inset:0;background:rgba(40,28,64,.42);opacity:0;transition:opacity .35s}.on>.sh{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .on>.sh{opacity:1}
 .cart aside{position:absolute;right:0;top:0;bottom:0;width:min(430px,100%);display:flex;flex-direction:column;background:var(--bg);box-shadow:-24px 0 60px -24px rgba(40,20,70,.6);border-radius:30px 0 0 30px;transform:translateX(104%);visibility:hidden;transition:transform .55s var(--spring),visibility 0s .55s}
 .cart.on aside{transform:none;visibility:visible;transition:transform .55s var(--spring),visibility 0s}
