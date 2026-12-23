@@ -692,7 +692,7 @@ textarea{min-height:80px;resize:vertical}
   <p class="ls">Arma cualquier adorno a mano: caja con chocolates, globos, peluches y cintas. Arrastra cada pieza donde quieras y cámbiale el color y el tamaño.</p>
   <div class="ed">
     <div class="edv" id="edv">
-      <div class="edt"><div class="edb"><button type="button" class="btn sm" id="edundo" data-ed="undo">Deshacer</button><button type="button" class="btn sm" id="edredo" data-ed="redo">Rehacer</button><button type="button" class="btn sm" data-ed="clear">Vaciar</button></div><span class="edtip">Arrastra las piezas. Con el teclado: flechas, + y −, [ y ].</span></div>
+      <div class="edt"><div class="edb"><button type="button" class="btn sm" id="edundo" data-ed="undo">Deshacer</button><button type="button" class="btn sm" id="edredo" data-ed="redo">Rehacer</button><button type="button" class="btn sm" data-ed="clear">Vaciar</button></div><span class="edtip">Arrastra las piezas. Con el teclado: flechas, + y −.</span></div>
       <svg id="edsvg" viewBox="0 0 640 520" tabindex="0" role="group" aria-label="Lienzo del adorno: arrastra las piezas para moverlas"></svg>
       <div class="edbar"><div><b id="edn"></b><span id="edm"></span></div><div class="bp"><small>Total de ejemplo</small><b id="edp"></b></div></div>
     </div>
@@ -1634,7 +1634,6 @@ function selCard(){
  if(!it)return`<p class="hint" style="margin:0 0 14px">Toca una pieza del lienzo, o agrega una, para cambiar su color, tamaño, giro y posición.</p>`;
  return`<div class="selc"><div class="lab"><b>${d.n}</b><button type="button" class="lnk" data-ed="desel">Listo</button></div>${d.ph?'':edSw('col',it.c,d.cat==='globos'?COLORS.map(c=>c.id):EDCOLS)}
  ${isPel(it.type)?`<div class="lab"><span>Tamaño</span><output>Tamaño único 150 %</output></div>`:`<label class="lab" for="edsz">Tamaño <output id="edszo">${Math.round(it.s*100)} %</output></label><input id="edsz" type="range" min="40" max="220" value="${Math.round(it.s*100)}" data-edin="sz">`}
- <label class="lab" for="edrot">Giro <output id="edroto">${it.r}°</output></label><input id="edrot" type="range" min="-180" max="180" value="${it.r}" data-edin="rot">
  ${edParts(it)}${d.tmax?`<label class="lab" for="edtx">Texto</label><input id="edtx" type="text" maxlength="${d.tmax}" value="${esc(it.t)}" data-edin="txt" autocomplete="off">`:''}
  <div class="edr"><button type="button" class="btn sm" data-ed="in">${it.inb?'Sacar de la caja':'Meter en la caja'}</button><button type="button" class="btn sm" data-ed="dup">Duplicar</button><button type="button" class="btn sm" data-ed="front">Al frente</button><button type="button" class="btn sm" data-ed="back">Atrás</button><button type="button" class="btn sm del" data-ed="del">Quitar</button></div></div>`;
 }
@@ -1752,7 +1751,7 @@ function initEditor(){
   if(e.key==='ArrowLeft')it.x-=st;else if(e.key==='ArrowRight')it.x+=st;else if(e.key==='ArrowUp')it.y-=st;else if(e.key==='ArrowDown')it.y+=st;
   else if(isPel(it.type)&&'+=-'.includes(e.key)){}
   else if(e.key==='+'||e.key==='=')it.s=Math.min(2.2,it.s+.05);else if(e.key==='-')it.s=Math.max(.4,it.s-.05);
-  else if(e.key==='['){it.r=Math.max(-180,it.r-5)}else if(e.key===']'){it.r=Math.min(180,it.r+5)}
+  /* giro quitado a pedido de Cristian (2026-12-22) */
   else if(e.key==='Delete'||e.key==='Backspace'){edAct('del');e.preventDefault();return}
   else ok=false;
   if(ok){e.preventDefault();it.x=clamp(it.x,10,630);it.y=clamp(it.y,10,510);edCanvas();edPanel();clearTimeout(initEditor.t);initEditor.t=setTimeout(edCommit,500)}
