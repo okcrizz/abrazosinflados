@@ -1577,7 +1577,7 @@ function dChoc(t,i,x,y){
 
 /* ---------- estado ---------- */
 const edBlank=()=>({tab:'base',sel:null,base:'e_ek03',size:'M',bc:'blanco',ribbon:'none',rc:'dorado',choc:'bombon',cq:0,bg:'lila',uid:6,
- items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true}],
+ items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:false}],
  hist:[],redo:[],msg:''});
 let ED=edBlank();
 const edSnap=()=>JSON.parse(JSON.stringify({base:ED.base,size:ED.size,bc:ED.bc,ribbon:ED.ribbon,rc:ED.rc,choc:ED.choc,cq:ED.cq,bg:ED.bg,items:ED.items,uid:ED.uid}));
@@ -1647,7 +1647,7 @@ function selCard(){
  return`<div class="selc"><div class="lab"><b>${d.n}</b><button type="button" class="lnk" data-ed="desel">Listo</button></div>${d.ph?'':edSw('col',it.c,d.cat==='globos'?COLORS.map(c=>c.id):EDCOLS)}
  ${isPel(it.type)?`<div class="lab"><span>Tamaño</span><output>Tamaño único 150 %</output></div>`:`<label class="lab" for="edsz">Tamaño <output id="edszo">${Math.round(it.s*100)} %</output></label><input id="edsz" type="range" min="40" max="220" value="${Math.round(it.s*100)}" data-edin="sz">`}
  ${edParts(it)}${d.tmax?`<label class="lab" for="edtx">Texto</label><input id="edtx" type="text" maxlength="${d.tmax}" value="${esc(it.t)}" data-edin="txt" autocomplete="off">`:''}
- <div class="edr"><button type="button" class="btn sm" data-ed="in">${it.inb?'Sacar de la caja':'Meter en la caja'}</button><button type="button" class="btn sm" data-ed="dup">Duplicar</button><button type="button" class="btn sm" data-ed="front">Al frente</button><button type="button" class="btn sm" data-ed="back">Atrás</button><button type="button" class="btn sm del" data-ed="del">Quitar</button></div></div>`;
+ <div class="edr"><button type="button" class="btn sm" data-ed="dup">Duplicar</button><button type="button" class="btn sm" data-ed="front">Al frente</button><button type="button" class="btn sm" data-ed="back">Atrás</button><button type="button" class="btn sm del" data-ed="del">Quitar</button></div></div>`;
 }
 const TABS=[['base','Base'],['globos','Globos'],['peluches','Peluches'],['res','Resumen']];
 function edText(){
@@ -1683,7 +1683,7 @@ function edAll(){edCanvas();edPanel();edBar()}
 /* ---------- acciones ---------- */
 function edAdd(k,x,y){
  const d=IT[k],jx=(Math.random()-.5)*160;
- const it={id:ED.uid++,type:k,x:clamp(x??(320+(d.inb?jx*.5:jx)),40,600),y:y??d.y,s:1,r:Math.round((Math.random()-.5)*14),c:d.c,t:d.t||'',inb:!!d.inb,po:d.po?Object.assign({},d.po):undefined,pc:d.pc?Object.assign({},d.pc):undefined};
+ const it={id:ED.uid++,type:k,x:clamp(x??(320+(d.inb?jx*.5:jx)),40,600),y:y??d.y,s:1,r:Math.round((Math.random()-.5)*14),c:d.c,t:d.t||'',inb:false,/* sin 'meter en la caja' con fotos (pedido de Cristian, 2026-12-22) */po:d.po?Object.assign({},d.po):undefined,pc:d.pc?Object.assign({},d.pc):undefined};
  if(isPel(it.type))it.s=PEL_S;ED.items.push(it);ED.sel=it.id;edCommit();edAll();
 }
 function edAct(a,v,el){
@@ -2687,7 +2687,7 @@ function initShell(){
 /* ============ Inicio y estado entre versiones ============ */
 function start(d){
  S=Object.assign(blank(),(d&&d.S)||{});
- if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base]||!BASES[ED.base].img)ED.base=ED_BASE0;ED.ribbon='none';ED.cq=0;if(ED.tab==='choc'||ED.tab==='detalles')ED.tab='base';/* chocolates fuera hasta tener catálogo (pedido de Cristian, 2026-12-22) */ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
+ if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base]||!BASES[ED.base].img)ED.base=ED_BASE0;ED.ribbon='none';ED.cq=0;(ED.items||[]).forEach(i=>i.inb=false);if(ED.tab==='choc'||ED.tab==='detalles')ED.tab='base';/* chocolates fuera hasta tener catálogo (pedido de Cristian, 2026-12-22) */ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
