@@ -2346,7 +2346,7 @@ const prodPrice=id=>id==='bobo'?(BOBO_FROM||(BOBO_FROM=bbPrice(Object.assign(bbB
 let ART_N=0;
 function artSVG(id){
  const n=++ART_N;
- if(id==='bobo'){const B=Object.assign(bbBlank(),{nobg:true,inch:24,text:'Feliz cumple'});return`<svg viewBox="105 62 390 660" role="img" aria-label="Globo bobo en caja">${bbScene(B,'a'+n)}</svg>`}
+ if(id==='bobo'){const B=Object.assign(bbBlank(),{nobg:true,pel:'p250',env:'ec25',tems:['t172','t184'],temOn:true,cont:Object.assign(bbBlank().cont,{peluche:true}),pal:['rosa','lila','blanco'],text:'Feliz cumple'});return`<svg viewBox="10 75 580 595" role="img" aria-label="Globo bobo con osito rosado en caja corazón">${bbScene(B,'a'+n)}</svg>`}
  const g=PRODS[id].spec,keep=S;let svg='';
  S=Object.assign(blank(),{item:id,size:g.size,colors:g.colors,style:g.style,text:g.text||'30',fill:g.fill||'aire'});
  try{svg=buildPreview({cx:320,w:420,bg:'transparent',max:104})}catch(e){}
