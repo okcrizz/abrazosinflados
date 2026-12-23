@@ -1077,11 +1077,11 @@ function pdd(act,items,cur,ph){
  const sw=i=>i.sw?`<span class="pdst">${i.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:'';
  return`<div class="pd"><button type="button" class="pdb" aria-haspopup="listbox" aria-expanded="false">${sel?`<span class="pdv">${sel.n}</span>`:`<span class="pdv ph">${ph}</span>`}${sel&&sel.p?`<span class="pdp">${sel.p}</span>`:''}<svg class="pdc" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pdl" role="listbox" hidden>${items.map(i=>`<button type="button" role="option" class="pdo" data-act="${act}" data-v="${i.v}" aria-selected="${i.v===cur}"><span class="pdk">${i.v===cur?'✓':''}</span>${sw(i)}<span class="pdn">${i.n}${i.d?`<small>${i.d}</small>`:''}</span>${i.p?`<span class="pdp">${i.p}</span>`:''}</button>`).join('')}</div></div>`}
 /* lista desplegable general: attr 'act' (paso a paso) o 'ed' (taller). o: multi, keep (queda abierta al elegir), cols, label, id */
-let PDKEEP='',PDSCR=0;
+let PDKEEP='',PDSCR=0,PDFORCE='',ED_OPEN='';
 function pdg(attr,act,items,cur,ph,o){
  o=o||{};
  const curs=o.multi?(cur||[]):[cur],selArr=items.filter(i=>curs.includes(i.v)),sel=o.multi?null:selArr[0];
- const key=act+(o.id||''),open=!!o.keep&&PDKEEP===key;
+ const key=act+(o.id||''),open=(!!o.keep&&PDKEEP===key)||PDFORCE===key;
  const th=i=>i.sw?`<span class="pdst">${i.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:i.svg?`<span class="pdth">${i.svg}</span>`:'';
  const head=o.multi
   ?`${selArr.length?`<span class="pdst">${selArr.map(i=>`<i style="background:${i.sw[0]}"></i>`).join('')}</span>`:''}<span class="pdv${selArr.length?'':' ph'}">${selArr.length?o.label(selArr.length):ph}</span>`
@@ -1615,7 +1615,7 @@ function edCanvas(){
  if(ED.ribbon==='rizos'){const y=b.curl;curls=`<path d="M318 ${y}C300 ${y+16} 338 ${y+24} 320 ${y+42}M322 ${y}C340 ${y+16} 302 ${y+24} 320 ${y+44}" stroke="${fl(ED.rc)}" stroke-width="6" fill="none" stroke-linecap="round"/>`}
  const ins=ED.items.filter(i=>i.inb).map(itSvg).join(''),out=ED.items.filter(i=>!i.inb).map(itSvg).join('');
  if(B0.img){let w=330,h=w*B0.h/B0.w;if(h>200){h=200;w=h*B0.w/B0.h}
-  svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><ellipse cx="320" cy="490" rx="${(w*.52).toFixed(1)}" ry="12" fill="rgba(0,0,0,.16)"/><g transform="translate(0 ${(492-h-322).toFixed(1)})">${ch}</g>${ins}<image href="${bbSrc('env',B0.env)}" x="${(320-w/2).toFixed(1)}" y="${(492-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>${out}`}
+  svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><ellipse cx="320" cy="490" rx="${(w*.52).toFixed(1)}" ry="12" fill="rgba(0,0,0,.16)"/><g transform="translate(0 ${(492-h-322).toFixed(1)})">${ch}</g>${ins}<image class="edbase" style="cursor:pointer" href="${bbSrc('env',B0.env)}" x="${(320-w/2).toFixed(1)}" y="${(492-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>${out}`}
  else svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><g transform="${tf}"><ellipse cx="320" cy="${b.curl+8}" rx="175" ry="13" fill="rgba(0,0,0,.14)"/>${b.back(ED.bc)}${ch}</g>${ins}<g transform="${tf}">${b.front(ED.bc,r)}${curls}</g>${out}`;
  const g=svg.querySelector('.it.sel');
  if(g){const bb=g.getBBox();g.insertAdjacentHTML('beforeend',`<rect class="selbox" x="${bb.x-4}" y="${bb.y-4}" width="${bb.width+8}" height="${bb.height+8}" rx="8"/>`)}
@@ -1672,6 +1672,7 @@ function edPanel(){
   <p class="pay">Los precios son de ejemplo. Falta definir fecha, comuna y pago, igual que en el paso a paso.</p>
   <div class="nav"><button class="btn" type="button" data-ed="copy">Copiar pedido</button><button class="btn pri" type="button" data-ed="order">Pedir este adorno</button></div><p class="hint" id="edcm" role="status">${esc(ED.msg)}</p>`;
  }else{
+  {const si=ED.items.find(i=>i.id===ED.sel),sc=si&&IT[si.type].cat,tc=ED.tab==='peluches'?['peluches','pelu']:[ED.tab];if(si&&tc.includes(sc))h+=`<div class="lab"><span>Cambiar ${ED.tab==='peluches'?'este peluche':'este globo'} por otro</span></div>`+pdg('ed','swap',Object.keys(IT).filter(k=>IT[k].cat===sc&&!edHidden(k)).map(k=>{const d=IT[k];return{v:k,n:d.n,p:fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:''}}),si.type,'Elige',{id:sc})+`<div class="lab"><span>O suma otro</span></div>`}
   h+=edAddDD(ED.tab,({globos:'Agregar un globo',peluches:'Agregar un peluche',detalles:'Agregar un detalle'})[ED.tab]||'Agregar una pieza');
  }
  const tsl=$('edtabs')?$('edtabs').scrollLeft:0;$('edpanel').innerHTML=h;pdRestore();{const t=$('edtabs');if(t){t.style.scrollBehavior='auto';t.scrollLeft=tsl;const a=t.querySelector('[aria-selected="true"]');if(a){const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left)t.scrollLeft+=r.left-q.left-8;else if(r.right>q.right)t.scrollLeft+=r.right-q.right+8}t.style.scrollBehavior=''}}
@@ -1699,6 +1700,7 @@ function edAct(a,v,el){
   case'bg':ED.bg=v;edCommit();edAll();return;
   case'choc':ED.choc=v;edCommit();edAll();return;
   case'add':edAdd(v);return;
+  case'swap':if(it&&IT[v]){it.type=v;if(isPel(v))it.s=PEL_S;edCommit();edAll()}return;
   case'col':if(it){it.c=v;edCommit();edAll()}return;
   case'desel':ED.sel=null;edAll();return;
   case'in':if(it){it.inb=!it.inb;edCommit();edAll()}return;
@@ -1740,9 +1742,9 @@ function initEditor(){
  let drag=null;
  svg.addEventListener('pointerdown',e=>{
   const g=e.target.closest('.it');
-  if(!g){if(ED.sel!==null){ED.sel=null;edAll()}return}
+  if(!g){if(e.target.closest('.edbase')){ED.sel=null;ED.tab='base';ED_OPEN='base';edAll();return}if(ED.sel!==null){ED.sel=null;edAll()}return}
   const id=+g.dataset.id,it=ED.items.find(i=>i.id===id);if(!it)return;
-  const wasSel=ED.sel===id;ED.sel=id;if(!wasSel){edCanvas();edPanel()}
+  const wasSel=ED.sel===id;ED.sel=id;if(!wasSel){const c=IT[it.type].cat,tb=c==='globos'?'globos':(c==='peluches'||c==='pelu')?'peluches':null;if(tb){ED.tab=tb;ED_OPEN='swap'+c}edCanvas();edPanel()}/* al tocar una pieza se abre su lista al costado (pedido de Cristian, 2026-12-23) */
   const p=edPt(e);drag={id,dx:it.x-p.x,dy:it.y-p.y,moved:false};
   svg.setPointerCapture(e.pointerId);e.preventDefault();
  });
@@ -1753,6 +1755,8 @@ function initEditor(){
  });
  const end=()=>{if(drag&&drag.moved)edCommit();drag=null;edBar()};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ const edOpenNow=()=>{if(!ED_OPEN)return;PDFORCE=ED_OPEN;ED_OPEN='';edPanel();PDFORCE='';const pl=$('edpanel');if(pl&&innerWidth<=860)pl.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})};
+ svg.addEventListener('pointerup',()=>setTimeout(edOpenNow,0));
  svg.addEventListener('keydown',e=>{
   const it=ED.items.find(i=>i.id===ED.sel);if(!it)return;
   const st=e.shiftKey?16:4;let ok=true;
