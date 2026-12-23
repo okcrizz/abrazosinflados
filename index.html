@@ -30,7 +30,7 @@ a{color:inherit}
 html{scroll-padding-top:90px}
 .mm{position:sticky;top:0;z-index:100;padding:10px 14px 0;margin-bottom:-78px;transition:transform .5s var(--spring)}
 .mm.hide{transform:translateY(-130%)}
-.mmw{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 18px;border-radius:22px;background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 14px 34px -18px rgba(60,40,90,.45)}
+.mmw{position:relative;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 18px;border-radius:22px;background:color-mix(in srgb,var(--surface) 90%,transparent);/* sin backdrop-filter por fluidez (2026-12-23) */border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 14px 34px -18px rgba(60,40,90,.45)}
 .logo{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--display);letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
 .logo svg{width:26px;height:31px;transition:transform .4s var(--spring)}
 .logo:hover svg{transform:rotate(-14deg) translateY(-3px)}
@@ -77,7 +77,7 @@ html{scroll-padding-top:90px}
 }
 /* ===== Portada: ventana de vidrio sobre malla de color ===== */
 .hero2{position:relative;isolation:isolate;display:grid;place-items:center;min-height:max(700px,100svh);padding:112px 18px 70px;overflow:hidden;border-radius:0 0 52px 52px;background:var(--hero-bg)}
-.mesh{position:absolute;inset:-12%;z-index:-3}
+.mesh{position:absolute;inset:-12%;z-index:-3;background:radial-gradient(40% 40% at 14% 16%,#ffb0cfe6,transparent 70%),radial-gradient(38% 38% at 86% 14%,#a8c2ffe6,transparent 70%),radial-gradient(36% 36% at 50% 92%,#ffe39ce6,transparent 70%),radial-gradient(32% 32% at 12% 84%,#b5f0dae6,transparent 70%),radial-gradient(30% 30% at 84% 82%,#d6bcffe6,transparent 70%)}/* fondo estático: sin globos interactivos ni manchas animadas (2026-12-23) */
 .mesh i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.9;animation:drift 20s ease-in-out infinite}
 .mesh i:nth-child(1){width:48vw;height:48vw;left:-6%;top:-8%;background:#ffb0cf}
 .mesh i:nth-child(2){width:44vw;height:44vw;right:-4%;top:-6%;background:#a8c2ff;animation-delay:-6s}
@@ -85,8 +85,8 @@ html{scroll-padding-top:90px}
 .mesh i:nth-child(4){width:34vw;height:34vw;left:-4%;bottom:-6%;background:#b5f0da;animation-delay:-3s}
 .mesh i:nth-child(5){width:30vw;height:30vw;right:6%;bottom:-8%;background:#d6bcff;animation-delay:-14s}
 @keyframes drift{50%{transform:translate(4vw,3vw) scale(1.12)}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mesh i{opacity:.42}}
-:root[data-theme="dark"] .mesh i{opacity:.42}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mesh{opacity:.42}}
+:root[data-theme="dark"] .mesh{opacity:.42}
 .bfield{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .pfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .pfx i{position:absolute;left:0;top:0;will-change:transform,opacity}
@@ -98,9 +98,9 @@ html{scroll-padding-top:90px}
 .mb.hov .bd{filter:hue-rotate(38deg) saturate(1.25) brightness(1.05)}
 .mb .kn{position:absolute;left:50%;bottom:-7px;width:12px;height:10px;margin-left:-6px;background:var(--c1);clip-path:polygon(50% 0,100% 100%,0 100%);filter:brightness(.82)}
 .mb .st{position:absolute;left:50%;top:100%;width:2px;height:calc(var(--s)*.8);margin-left:-1px;background:linear-gradient(rgba(110,86,140,.5),transparent);transform-origin:50% 0}
-.glass{position:relative;z-index:2;width:min(1060px,100%);display:grid;grid-template-columns:1.06fr .94fr;border-radius:38px;overflow:hidden;background:color-mix(in srgb,#fff 34%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 72%,transparent);box-shadow:0 46px 90px -34px rgba(70,40,110,.55),inset 0 1px 0 rgba(255,255,255,.85)}
-:root[data-theme="dark"] .glass{background:color-mix(in srgb,#fff 9%,transparent);border-color:rgba(255,255,255,.2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glass{background:color-mix(in srgb,#fff 9%,transparent);border-color:rgba(255,255,255,.2)}}
+.glass{position:relative;z-index:2;width:min(1060px,100%);display:grid;grid-template-columns:1.06fr .94fr;border-radius:38px;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.80),rgba(255,247,252,.66));/* sin backdrop-filter: era lo que trababa el scroll (2026-12-23) */border:1px solid color-mix(in srgb,#fff 72%,transparent);box-shadow:0 46px 90px -34px rgba(70,40,110,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+:root[data-theme="dark"] .glass{background:linear-gradient(150deg,rgba(52,40,78,.86),rgba(36,28,56,.80));border-color:rgba(255,255,255,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glass{background:linear-gradient(150deg,rgba(52,40,78,.86),rgba(36,28,56,.80));border-color:rgba(255,255,255,.2)}}
 .sp-l{padding:clamp(26px,4.2vw,56px)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:6px 12px;border-radius:99px;background:var(--glass);font:600 12px var(--body);letter-spacing:.04em}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
@@ -185,7 +185,7 @@ html{scroll-padding-top:90px}
 /* ===== Carro, ficha, menú contextual ===== */
 .cart,.pm{position:fixed;inset:0;z-index:130;pointer-events:none}
 .cart.on,.pm.on{pointer-events:auto}
-.sh{position:absolute;inset:0;background:rgba(40,28,64,.42);opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sh{position:absolute;inset:0;background:rgba(40,28,64,.42);opacity:0;transition:opacity .35s}.on>.sh{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .on>.sh{opacity:1}
 .cart aside{position:absolute;right:0;top:0;bottom:0;width:min(430px,100%);display:flex;flex-direction:column;background:var(--bg);box-shadow:-24px 0 60px -24px rgba(40,20,70,.6);border-radius:30px 0 0 30px;transform:translateX(104%);visibility:hidden;transition:transform .55s var(--spring),visibility 0s .55s}
 .cart.on aside{transform:none;visibility:visible;transition:transform .55s var(--spring),visibility 0s}
@@ -334,10 +334,8 @@ body{overflow-x:clip}
  </div>
 </header>
 <section class="hero2" id="top">
- <div class="mesh" data-plx="-.12" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
- <div class="bfield" id="bfield" data-plx=".22" aria-hidden="true"></div>
- <div class="pfx" id="pfx" aria-hidden="true"></div>
- <div class="glass" id="glass" data-plx="-.04">
+ <div class="mesh" aria-hidden="true"></div>
+   <div class="glass" id="glass" data-plx="-.04">
   <div class="sp sp-l">
    <p class="eyebrow"><i></i>Santiago · todo el año</p>
    <h1>Globos que hacen <em>fiesta</em></h1>
@@ -2631,7 +2629,7 @@ function initQuote(){
 /* ---------- eventos globales ---------- */
 function initShell(){
  if(initShell.done)return;initShell.done=true;
- buildShop();['heroart','pt','mfa','rstage','ctrk'].forEach(i=>fitAll($(i)));initRoll();initCarousel();initMenu();initScroll();initMesh();initQuote();cartUI();
+ buildShop();['heroart','pt','mfa','rstage','ctrk'].forEach(i=>fitAll($(i)));initRoll();initCarousel();initMenu();initScroll();initQuote();cartUI();
  document.documentElement.classList.add('js');
  const io='IntersectionObserver' in window&&!REDUCED()?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
  document.querySelectorAll('.stg2').forEach(e=>io?io.observe(e):e.classList.add('in'));
