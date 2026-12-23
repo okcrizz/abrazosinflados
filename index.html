@@ -1576,7 +1576,7 @@ function dChoc(t,i,x,y){
 }
 
 /* ---------- estado ---------- */
-const edBlank=()=>({tab:'base',sel:null,base:'cuadrille',size:'M',bc:'arena',ribbon:'lisa',rc:'dorado',choc:'bombon',cq:12,bg:'lila',uid:6,
+const edBlank=()=>({tab:'base',sel:null,base:'e_ek03',size:'M',bc:'blanco',ribbon:'none',rc:'dorado',choc:'bombon',cq:12,bg:'lila',uid:6,
  items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
  hist:[],redo:[],msg:''});
 let ED=edBlank();
@@ -1616,7 +1616,9 @@ function edCanvas(){
  let curls='';
  if(ED.ribbon==='rizos'){const y=b.curl;curls=`<path d="M318 ${y}C300 ${y+16} 338 ${y+24} 320 ${y+42}M322 ${y}C340 ${y+16} 302 ${y+24} 320 ${y+44}" stroke="${fl(ED.rc)}" stroke-width="6" fill="none" stroke-linecap="round"/>`}
  const ins=ED.items.filter(i=>i.inb).map(itSvg).join(''),out=ED.items.filter(i=>!i.inb).map(itSvg).join('');
- svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><g transform="${tf}"><ellipse cx="320" cy="${b.curl+8}" rx="175" ry="13" fill="rgba(0,0,0,.14)"/>${b.back(ED.bc)}${ch}</g>${ins}<g transform="${tf}">${b.front(ED.bc,r)}${curls}</g>${out}`;
+ if(B0.img){let w=330,h=w*B0.h/B0.w;if(h>200){h=200;w=h*B0.w/B0.h}
+  svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><ellipse cx="320" cy="490" rx="${(w*.52).toFixed(1)}" ry="12" fill="rgba(0,0,0,.16)"/><g transform="translate(0 ${(492-h-322).toFixed(1)})">${ch}</g>${ins}<image href="${bbSrc('env',B0.env)}" x="${(320-w/2).toFixed(1)}" y="${(492-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>${out}`}
+ else svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><g transform="${tf}"><ellipse cx="320" cy="${b.curl+8}" rx="175" ry="13" fill="rgba(0,0,0,.14)"/>${b.back(ED.bc)}${ch}</g>${ins}<g transform="${tf}">${b.front(ED.bc,r)}${curls}</g>${out}`;
  const g=svg.querySelector('.it.sel');
  if(g){const bb=g.getBBox();g.insertAdjacentHTML('beforeend',`<rect class="selbox" x="${bb.x-4}" y="${bb.y-4}" width="${bb.width+8}" height="${bb.height+8}" rx="8"/>`)}
 }
@@ -1641,7 +1643,7 @@ function edParts(it){
  return`<div class="lab"><span>Partes de la pieza</span><output>${pl.filter(k=>pp.on(k)).length} de ${pl.length}</output></div><div class="parts">${pl.map(k=>{const on=pp.on(k);return`<div class="prow"><button type="button" class="ptg" role="switch" aria-checked="${on}" data-ed="ptog" data-v="${k}"><span class="ptk">${on?'✓':''}</span>${PK[k].n}</button>${PK[k].c&&on?pdg('ed','pcol_'+k,EDCOLS.map(id=>({v:id,n:CC(id).n,sw:[swb(id)]})),pp.col(k),'Color',{cols:1,id:'p'+k}):''}</div>`}).join('')}</div>`}
 function selCard(){
  const it=ED.items.find(i=>i.id===ED.sel),d=it&&IT[it.type];
- if(!it)return`<p class="hint" style="margin:0 0 14px">Toca una pieza del lienzo, o agrega una, para cambiar su color, tamaño, giro y posición.</p>`;
+ if(!it)return`<p class="hint" style="margin:0 0 14px">Toca una pieza del lienzo, o agrega una, para moverla o quitarla.</p>`;
  return`<div class="selc"><div class="lab"><b>${d.n}</b><button type="button" class="lnk" data-ed="desel">Listo</button></div>${d.ph?'':edSw('col',it.c,d.cat==='globos'?COLORS.map(c=>c.id):EDCOLS)}
  ${isPel(it.type)?`<div class="lab"><span>Tamaño</span><output>Tamaño único 150 %</output></div>`:`<label class="lab" for="edsz">Tamaño <output id="edszo">${Math.round(it.s*100)} %</output></label><input id="edsz" type="range" min="40" max="220" value="${Math.round(it.s*100)}" data-edin="sz">`}
  ${edParts(it)}${d.tmax?`<label class="lab" for="edtx">Texto</label><input id="edtx" type="text" maxlength="${d.tmax}" value="${esc(it.t)}" data-edin="txt" autocomplete="off">`:''}
@@ -1650,17 +1652,14 @@ function selCard(){
 const TABS=[['base','Base'],['choc','Chocolates'],['globos','Globos'],['peluches','Peluches'],['detalles','Detalles'],['res','Resumen']];
 function edText(){
  const p=edPrice(),cnt={};ED.items.forEach(i=>cnt[IT[i.type].n]=(cnt[IT[i.type].n]||0)+1);
- const L=[BASES[ED.base].n+', color '+CC(ED.bc).n.toLowerCase(),RIBS[ED.ribbon].n+(ED.ribbon!=='none'?' '+CC(ED.rc).n.toLowerCase():''),p.q+' '+CHOC[ED.choc].n.toLowerCase()].concat(Object.entries(cnt).map(([n,c])=>c+' × '+n.toLowerCase()));
+ const L=[BASES[ED.base].img?BASES[ED.base].n:BASES[ED.base].n+', color '+CC(ED.bc).n.toLowerCase()].concat(ED.ribbon==='none'?[]:[RIBS[ED.ribbon].n+' '+CC(ED.rc).n.toLowerCase()],[p.q+' '+CHOC[ED.choc].n.toLowerCase()].concat(Object.entries(cnt).map(([n,c])=>c+' × '+n.toLowerCase())));
  return L.join('; ')+'.';
 }
 function edPanel(){
  let h=selCard()+`<div class="bbcw edtw"><button type="button" class="ib bbcn" data-ed="tabnav" data-v="-1" aria-label="Ver secciones anteriores">‹</button><div class="pills" id="edtabs" role="tablist">${TABS.map(t=>`<button type="button" role="tab" aria-selected="${ED.tab===t[0]}" class="pill" data-ed="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><button type="button" class="ib bbcn" data-ed="tabnav" data-v="1" aria-label="Ver más secciones">›</button></div>`;
  const p=edPrice();
  if(ED.tab==='base'){
-  h+=`<div class="lab"><span>Caja o canastillo en existencia</span></div>${edOpts('base',ED.base,Object.entries(BASES).map(([k,v])=>[k,v.n,fmt(v.p)]))}
-  <div class="lab"><span>Color de la base</span></div>${edSw('bcol',ED.bc,EDCOLS)}
-  <div class="lab"><span>Cinta</span></div>${edOpts('rib',ED.ribbon,Object.entries(RIBS).map(([k,v])=>[k,v.n,v.p?'+'+fmt(v.p):'Sin costo']))}
-  ${ED.ribbon!=='none'?`<div class="lab"><span>Color de la cinta</span></div>${edSw('rcol',ED.rc,EDCOLS)}`:''}
+  h+=`<div class="lab"><span>Caja, canasto o bolsa del catálogo</span></div>${pdg('ed','base',Object.keys(BASES).filter(k=>BASES[k].img).map(k=>({v:k,n:BASES[k].n,p:fmt(BASES[k].p),svg:`<img class='ctn' src='${bbSrc('env',BASES[k].env)}' alt='' loading='lazy'>`})),ED.base,'Elige una base')}
   `;/* Selector de fondo quitado a pedido de Cristian (2026-12-22); el lienzo queda con el fondo por defecto */
  }else if(ED.tab==='choc'){
   h+=`<div class="lab"><span>Chocolates de la caja</span></div>${edOpts('choc',ED.choc,Object.entries(CHOC).map(([k,v])=>[k,v.n,'+'+fmt(v.p)+' c/u']))}
@@ -1791,6 +1790,10 @@ const BBENVS=[["ec01","Osito con flores",420,403,"corazon"],["ec02","Roja con ci
 const BBENVG={corazon:['Caja corazón',9000,.24],rect:['Caja',8000,.24],redonda:['Caja redonda',9000,.22],canasto:['Canasto',10000,.18],bolsa:['Bolsa de regalo',4000,.1]};
 const BBPELM=Object.fromEntries(BBPELS.map(x=>[x[0],x])),BBTEMM=Object.fromEntries(BBTEMS.map(x=>[x[0],x]));
 const BBENVM=Object.fromEntries(BBENVS.map(x=>[x[0],x]));
+/* Taller libre: bases con foto del catálogo de cajas y canastos; las dibujadas quedan ocultas (pedido de Cristian, 2026-12-22) */
+const EDSH={corazon:'corazon',rect:'caja',redonda:'redonda',canasto:'cesta',bolsa:'caja'};
+BBENVS.forEach(([k,n,w,h,g])=>{BASES['e_'+k]={n:BBENVG[g][0]+': '+n.toLowerCase(),sh:EDSH[g],sz:'M',p:BBENVG[g][1],c:'blanco',img:1,env:k,w,h}});
+const ED_BASE0='e_ek03';
 /* Sin cajas dibujadas: el bobo siempre usa una caja, canasto o bolsa del catálogo (pedido de Cristian, 2026-12-22) */
 const BBENV0='er01',bbEnv=B=>BBENVM[B.env]||BBENVM[BBENV0];
 const bbSrc=(t,k)=>'img/catalogo/'+(t==='pel'?'peluches':t==='env'?'envases':'globos')+'/'+k+'.webp';
@@ -2684,7 +2687,7 @@ function initShell(){
 /* ============ Inicio y estado entre versiones ============ */
 function start(d){
  S=Object.assign(blank(),(d&&d.S)||{});
- if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base])ED.base='cuadrille';ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
+ if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base]||!BASES[ED.base].img)ED.base=ED_BASE0;ED.ribbon='none';ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
