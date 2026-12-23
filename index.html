@@ -1783,7 +1783,7 @@ const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros',
 const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
 const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:'#ece4fb'};
 const BBRS={rizada:['Rizada','Fina y con rulos'],saten:['Satén','Ancha y lisa'],mixta:['Mixta','Rizadas y de satén']};
-const bbBlank=()=>({tab:'base',shape:'cuadrada',bsize:'M',tex:'terciopelo',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
+const bbBlank=()=>({tab:'base',shape:'cuadrada',bsize:'M',tex:'mate',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
  inch:26,tint:'clear',bg:'crema',
  cont:{peluche:true,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pel:'p264',tems:['t172','t184'],temOn:true,car:'pel',cg:'todos',cq:'',pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosa','turquesa','amarillo'],amount:62,
  ribStyle:'rizada',ribN:6,ribCols:['rosa','dorado','blanco'],len:120,knotBow:true,knotBowc:'dorado',tassel:false,tasselc:'rosa',
@@ -2170,8 +2170,6 @@ function bbPanel(){
   h=`<div class="lab"><span>Forma de la caja</span></div>${bbOpts('shape',B.shape,Object.entries(BBSHAPES).map(([k,v])=>[k,v[0],v[1],v[2]?'+'+fmt(v[2]):'']))}
   <div class="lab"><span>Tamaño</span></div>${bbOpts('bsize',B.bsize,Object.entries(BBSZ).map(([k,v])=>[k,v[0],'',fmt(v[2])]))}
   <div class="lab"><span>Color de la caja</span></div>${bbSw('bc',B.bc,BBALL)}
-  <div class="lab"><span>Textura</span></div>${bbTexDD()}
-  <p class="hint">La textura se mezcla con el color: madera y kraft se ven más reales en tonos arena o café.</p>
   <div class="lab"><span>Relleno de la caja</span></div>${bbOpts('fill',B.fill,Object.entries(BBFILL).map(([k,v])=>[k,v[0],'',v[1]?'+'+fmt(v[1]):'']))}
   ${B.fill!=='nada'?`<div class="lab"><span>Color del relleno</span></div>${bbSw('fc',B.fc,BBALL)}`:''}
   <div class="lab"><span>Cinta alrededor de la caja</span></div><div class="grid">${bbTog('band',B.band,B.band?'Con cinta y lazo':'Sin cinta')}</div>
@@ -2235,7 +2233,7 @@ function bbSurprise(){
  const pick=a=>a[Math.floor(Math.random()*a.length)],many=(a,n)=>{const c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);return o};
  const pastel=['rosa','rosaviejo','durazno','amarillo','menta','salvia','celeste','lila','blanco','arena','crema','dorado','plata','rosegold'];
  const keep={tab:BB.tab,text:BB.text,font:BB.font};
- BB=Object.assign(bbBlank(),keep,{shape:pick(Object.keys(BBSHAPES)),bsize:pick(Object.keys(BBSZ)),tex:pick(Object.keys(BBTEX)),bc:pick(pastel.slice(0,10)),fill:pick(['viruta','viruta','bombones']),fc:pick(pastel),
+ BB=Object.assign(bbBlank(),keep,{shape:pick(Object.keys(BBSHAPES)),bsize:pick(Object.keys(BBSZ)),tex:'mate',bc:pick(pastel.slice(0,10)),fill:pick(['viruta','viruta','bombones']),fc:pick(pastel),
   band:Math.random()>.2,bandc:pick(pastel),inch:16+Math.floor(Math.random()*19),tint:pick(Object.keys(BBTINT)),bg:pick(Object.keys(BBBG)),
   cont:{minis:Math.random()>.2,plumas:Math.random()>.6,confeti:Math.random()>.35,flores:Math.random()>.7,estrellas:Math.random()>.7,peluche:Math.random()>.5},pal:many(COLORS.map(c=>c.id),3),amount:30+Math.floor(Math.random()*70),
   ribStyle:pick(Object.keys(BBRS)),ribN:3+Math.floor(Math.random()*9),ribCols:many(pastel,2),len:70+Math.floor(Math.random()*140),knotBow:Math.random()>.3,knotBowc:pick(pastel),tassel:Math.random()>.65,tasselc:pick(pastel),pel:pick(BBPELS)[0],tems:many(BBTEMS.map(x=>x[0]),1+Math.floor(Math.random()*3)),temOn:Math.random()>.25,car:BB.car,cg:'todos',cq:'',pc:pick(Object.keys(BBPL)),pacc:pick(['ninguno','monio','corbatin']),paccc:pick(pastel),vc:pick(['dorado','plata','rosegold','blanco'])});
@@ -2658,7 +2656,7 @@ function start(d){
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
- if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
+ if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.tex='mate';BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
  if(d&&Array.isArray(d.CART))CART=d.CART.filter(c=>c&&PRODS[c.id]&&c.q>0);COUPON=!!(d&&d.COUPON);
  renderPanel(false);update();initSite();initBobo();initShell();
 }
