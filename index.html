@@ -1652,7 +1652,7 @@ function edPanel(){
   <div class="lab"><span>Color de la base</span></div>${edSw('bcol',ED.bc,EDCOLS)}
   <div class="lab"><span>Cinta</span></div>${edOpts('rib',ED.ribbon,Object.entries(RIBS).map(([k,v])=>[k,v.n,v.p?'+'+fmt(v.p):'Sin costo']))}
   ${ED.ribbon!=='none'?`<div class="lab"><span>Color de la cinta</span></div>${edSw('rcol',ED.rc,EDCOLS)}`:''}
-  <div class="lab"><span>Fondo</span></div>${pdg('ed','bg',Object.entries(BGS).map(([k,v])=>({v:k,n:k.charAt(0).toUpperCase()+k.slice(1),sw:[v]})),ED.bg,'Elige un fondo')}`;
+  `;/* Selector de fondo quitado a pedido de Cristian (2026-12-22); el lienzo queda con el fondo por defecto */
  }else if(ED.tab==='choc'){
   h+=`<div class="lab"><span>Chocolates de la caja</span></div>${edOpts('choc',ED.choc,Object.entries(CHOC).map(([k,v])=>[k,v.n,'+'+fmt(v.p)+' c/u']))}
   <label class="lab" for="edcq">Cantidad <output id="edcqo">${p.q}</output></label><input id="edcq" type="range" min="0" max="${p.cap}" value="${p.q}" data-edin="cq"><div class="scale"><span>0</span><span>Caben ${p.cap} en esta base</span></div>
@@ -2654,7 +2654,7 @@ function initShell(){
 /* ============ Inicio y estado entre versiones ============ */
 function start(d){
  S=Object.assign(blank(),(d&&d.S)||{});
- if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base])ED.base='cuadrille';ED.items=ED.items.filter(i=>IT[i.type])}
+ if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base])ED.base='cuadrille';ED.items=ED.items.filter(i=>IT[i.type]);ED.bg=edBlank().bg}
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
