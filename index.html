@@ -689,7 +689,7 @@ textarea{min-height:80px;resize:vertical}
 </div></section>
 <section class="tal" id="taller"><div class="wrap">
   <h2>Taller libre</h2>
-  <p class="ls">Arma cualquier adorno a mano: caja con chocolates, globos, peluches y cintas. Arrastra cada pieza donde quieras y cámbiale el color y el tamaño.</p>
+  <p class="ls">Arma cualquier adorno a mano: caja con chocolates, globos, peluches y cintas. Arrastra cada pieza donde quieras. Globos y peluches van en tamaño único.</p>
   <div class="ed">
     <div class="edv" id="edv">
       <div class="edt"><div class="edb"><button type="button" class="btn sm" id="edundo" data-ed="undo">Deshacer</button><button type="button" class="btn sm" id="edredo" data-ed="redo">Rehacer</button><button type="button" class="btn sm" data-ed="clear">Vaciar</button></div><span class="edtip">Arrastra las piezas. Con el teclado: flechas, + y −.</span></div>
@@ -1569,7 +1569,7 @@ function dChoc(t,i,x,y){
 
 /* ---------- estado ---------- */
 const edBlank=()=>({tab:'base',sel:null,base:'cuadrille',size:'M',bc:'arena',ribbon:'lisa',rc:'dorado',choc:'bombon',cq:12,bg:'lila',uid:6,
- items:[{id:1,type:'latex',x:225,y:150,s:1.05,r:-6,c:'fucsia',t:'',inb:false},{id:2,type:'latex',x:322,y:104,s:1.15,r:3,c:'dorado',t:'',inb:false},{id:3,type:'foilcor',x:425,y:150,s:1,r:8,c:'rojo',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
+ items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
  hist:[],redo:[],msg:''});
 let ED=edBlank();
 const edSnap=()=>JSON.parse(JSON.stringify({base:ED.base,size:ED.size,bc:ED.bc,ribbon:ED.ribbon,rc:ED.rc,choc:ED.choc,cq:ED.cq,bg:ED.bg,items:ED.items,uid:ED.uid}));
@@ -1582,8 +1582,8 @@ function edPrice(){
 }
 
 /* ---------- lienzo ---------- */
-/* Peluches: tamaño único 150 % (pedido de Cristian, 2026-12-22) */
-const PEL_S=1.5,isPel=t=>!!IT[t]&&(IT[t].cat==='peluches'||IT[t].cat==='pelu'),itS=i=>isPel(i.type)?PEL_S:i.s;
+/* Peluches y globos: tamaño único 150 % (pedido de Cristian, 2026-12-22) */
+const PEL_S=1.5,isPel=t=>!!IT[t]&&(IT[t].cat==='peluches'||IT[t].cat==='pelu'||IT[t].cat==='globos'),itS=i=>isPel(i.type)?PEL_S:i.s;
 const itTf=i=>`translate(${i.x} ${i.y}) rotate(${i.r}) scale(${itS(i)})`;
 const itSvg=i=>`<g class="it${ED.sel===i.id?' sel':''}" data-id="${i.id}" transform="${itTf(i)}">${IT[i.type].draw(i.c,i.t,mkP(i))}</g>`;
 function edDefs(){
@@ -1624,7 +1624,9 @@ function edBar(){
 const swb=id=>CC(id).chrome?`linear-gradient(135deg,#fff,${hx(id)} 40%,#6e6a5c)`:hx(id);
 const edSw=(a,sel,ids)=>pdg('ed',a,ids.map(id=>({v:id,n:CC(id).n,sw:[swb(id)]})),sel,'Elige un color',{cols:1,id:'x'});
 const edOpts=(a,sel,o)=>pdg('ed',a,o.map(x=>({v:x[0],n:x[1],p:x[2]})),sel,'Elige una opción');
-const edAddDD=(cat,ph)=>pdg('ed','add',Object.keys(IT).filter(k=>IT[k].cat===cat).map(k=>{const d=IT[k];return{v:k,n:d.n,p:'+'+fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:PHOTO[k]?`<img src='img/catalogo/${PHOTO[k]}.jpg' alt='' loading='lazy'>`:`<svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'',mkP(d))}</svg>`}}),null,ph,{keep:1,id:cat});
+/* Globos dibujados quitados del taller: solo quedan las fotos del catálogo (pedido de Cristian, 2026-12-22) */
+const edHidden=k=>IT[k].cat==='globos'&&!IT[k].ph;
+const edAddDD=(cat,ph)=>pdg('ed','add',Object.keys(IT).filter(k=>IT[k].cat===cat&&!edHidden(k)).map(k=>{const d=IT[k];return{v:k,n:d.n,p:'+'+fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:PHOTO[k]?`<img src='img/catalogo/${PHOTO[k]}.jpg' alt='' loading='lazy'>`:`<svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'',mkP(d))}</svg>`}}),null,ph,{keep:1,id:cat});
 const edTile=k=>{const d=IT[k];return`<button type="button" class="opt edt" data-ed="add" data-v="${k}"><svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'')}</svg><b>${d.n}</b><span class="pr">+${fmt(d.p)}</span></button>`};
 function edParts(it){
  const pl=PARTS[it.type]||[];if(!pl.length)return'';const pp=mkP(it);
@@ -2653,7 +2655,7 @@ function initShell(){
 /* ============ Inicio y estado entre versiones ============ */
 function start(d){
  S=Object.assign(blank(),(d&&d.S)||{});
- if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base])ED.base='cuadrille';ED.items=ED.items.filter(i=>IT[i.type]);ED.bg=edBlank().bg}
+ if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base])ED.base='cuadrille';ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
