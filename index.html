@@ -611,7 +611,7 @@ textarea{min-height:80px;resize:vertical}
 </style>
 <style>
 .bbtb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:10px 12px 0}
-#bbsvg{display:block;width:100%;height:min(74vh,700px);outline:0}
+#bbsvg{display:block;width:100%;height:min(74vh,700px);outline:0}#bbsvg.drag{cursor:grabbing!important}.bbci.mk{outline:3px dashed #c0306d;outline-offset:2px}.bbsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;border:2px dashed #c0306d;border-radius:16px;background:color-mix(in srgb,#c0306d 6%,var(--surface))}.bbsel img{width:46px;height:46px;object-fit:contain}.bbsel>div:nth-child(2){flex:1;min-width:120px;display:grid}.bbsel small{opacity:.7;font-size:12px}.bbselb{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:860px){#bbsvg{height:min(42vh,340px)}}
 .tgrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))!important}
 .edpanel .grid.g3{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
@@ -686,7 +686,7 @@ textarea{min-height:80px;resize:vertical}
   <p class="ls">Elige en la lista desplegable el peluche que va adentro y los globos temáticos que lo acompañan. Después elige una caja, canasto o bolsa del catálogo, llena el globo transparente y escribe tu frase en vinilo. Todo se ve al instante.</p>
   <div class="ed">
     <div class="edv" id="bbv">
-      <div class="bbtb"><div class="edb"><button type="button" class="btn sm" id="bbsur">Sorpréndeme</button><button type="button" class="btn sm" id="bbrst">Empezar de nuevo</button></div><span class="edtip">Cambia las piezas abajo y mira el resultado aquí.</span></div>
+      <div class="bbtb"><div class="edb"><button type="button" class="btn sm" id="bbsur">Sorpréndeme</button><button type="button" class="btn sm" id="bbrst">Empezar de nuevo</button></div><span class="edtip">Toca una pieza para moverla y editarla. Doble toque la devuelve a su lugar.</span></div>
       <svg id="bbsvg" viewBox="0 52 600 708" role="img" aria-label="Vista de tu globo bobo con su caja"></svg>
       <div class="edbar"><div><b id="bbn"></b><span id="bbm"></span></div><div class="bp"><small>Total de ejemplo</small><b id="bbp"></b></div></div>
     </div>
@@ -1077,11 +1077,11 @@ function pdd(act,items,cur,ph){
  const sw=i=>i.sw?`<span class="pdst">${i.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:'';
  return`<div class="pd"><button type="button" class="pdb" aria-haspopup="listbox" aria-expanded="false">${sel?`<span class="pdv">${sel.n}</span>`:`<span class="pdv ph">${ph}</span>`}${sel&&sel.p?`<span class="pdp">${sel.p}</span>`:''}<svg class="pdc" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pdl" role="listbox" hidden>${items.map(i=>`<button type="button" role="option" class="pdo" data-act="${act}" data-v="${i.v}" aria-selected="${i.v===cur}"><span class="pdk">${i.v===cur?'✓':''}</span>${sw(i)}<span class="pdn">${i.n}${i.d?`<small>${i.d}</small>`:''}</span>${i.p?`<span class="pdp">${i.p}</span>`:''}</button>`).join('')}</div></div>`}
 /* lista desplegable general: attr 'act' (paso a paso) o 'ed' (taller). o: multi, keep (queda abierta al elegir), cols, label, id */
-let PDKEEP='',PDSCR=0;
+let PDKEEP='',PDSCR=0,PDFORCE='',ED_OPEN='';
 function pdg(attr,act,items,cur,ph,o){
  o=o||{};
  const curs=o.multi?(cur||[]):[cur],selArr=items.filter(i=>curs.includes(i.v)),sel=o.multi?null:selArr[0];
- const key=act+(o.id||''),open=!!o.keep&&PDKEEP===key;
+ const key=act+(o.id||''),open=(!!o.keep&&PDKEEP===key)||PDFORCE===key;
  const th=i=>i.sw?`<span class="pdst">${i.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:i.svg?`<span class="pdth">${i.svg}</span>`:'';
  const head=o.multi
   ?`${selArr.length?`<span class="pdst">${selArr.map(i=>`<i style="background:${i.sw[0]}"></i>`).join('')}</span>`:''}<span class="pdv${selArr.length?'':' ph'}">${selArr.length?o.label(selArr.length):ph}</span>`
@@ -1615,7 +1615,7 @@ function edCanvas(){
  if(ED.ribbon==='rizos'){const y=b.curl;curls=`<path d="M318 ${y}C300 ${y+16} 338 ${y+24} 320 ${y+42}M322 ${y}C340 ${y+16} 302 ${y+24} 320 ${y+44}" stroke="${fl(ED.rc)}" stroke-width="6" fill="none" stroke-linecap="round"/>`}
  const ins=ED.items.filter(i=>i.inb).map(itSvg).join(''),out=ED.items.filter(i=>!i.inb).map(itSvg).join('');
  if(B0.img){let w=330,h=w*B0.h/B0.w;if(h>200){h=200;w=h*B0.w/B0.h}
-  svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><ellipse cx="320" cy="490" rx="${(w*.52).toFixed(1)}" ry="12" fill="rgba(0,0,0,.16)"/><g transform="translate(0 ${(492-h-322).toFixed(1)})">${ch}</g>${ins}<image href="${bbSrc('env',B0.env)}" x="${(320-w/2).toFixed(1)}" y="${(492-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>${out}`}
+  svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><ellipse cx="320" cy="490" rx="${(w*.52).toFixed(1)}" ry="12" fill="rgba(0,0,0,.16)"/><g transform="translate(0 ${(492-h-322).toFixed(1)})">${ch}</g>${ins}<image class="edbase" style="cursor:pointer" href="${bbSrc('env',B0.env)}" x="${(320-w/2).toFixed(1)}" y="${(492-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>${out}`}
  else svg.innerHTML=`<rect width="640" height="520" fill="${BGS[ED.bg]}"/><rect y="490" width="640" height="30" fill="rgba(0,0,0,.06)"/><g transform="${tf}"><ellipse cx="320" cy="${b.curl+8}" rx="175" ry="13" fill="rgba(0,0,0,.14)"/>${b.back(ED.bc)}${ch}</g>${ins}<g transform="${tf}">${b.front(ED.bc,r)}${curls}</g>${out}`;
  const g=svg.querySelector('.it.sel');
  if(g){const bb=g.getBBox();g.insertAdjacentHTML('beforeend',`<rect class="selbox" x="${bb.x-4}" y="${bb.y-4}" width="${bb.width+8}" height="${bb.height+8}" rx="8"/>`)}
@@ -1672,6 +1672,7 @@ function edPanel(){
   <p class="pay">Los precios son de ejemplo. Falta definir fecha, comuna y pago, igual que en el paso a paso.</p>
   <div class="nav"><button class="btn" type="button" data-ed="copy">Copiar pedido</button><button class="btn pri" type="button" data-ed="order">Pedir este adorno</button></div><p class="hint" id="edcm" role="status">${esc(ED.msg)}</p>`;
  }else{
+  {const si=ED.items.find(i=>i.id===ED.sel),sc=si&&IT[si.type].cat,tc=ED.tab==='peluches'?['peluches','pelu']:[ED.tab];if(si&&tc.includes(sc))h+=`<div class="lab"><span>Cambiar ${ED.tab==='peluches'?'este peluche':'este globo'} por otro</span></div>`+pdg('ed','swap',Object.keys(IT).filter(k=>IT[k].cat===sc&&!edHidden(k)).map(k=>{const d=IT[k];return{v:k,n:d.n,p:fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:''}}),si.type,'Elige',{id:sc})+`<div class="lab"><span>O suma otro</span></div>`}
   h+=edAddDD(ED.tab,({globos:'Agregar un globo',peluches:'Agregar un peluche',detalles:'Agregar un detalle'})[ED.tab]||'Agregar una pieza');
  }
  const tsl=$('edtabs')?$('edtabs').scrollLeft:0;$('edpanel').innerHTML=h;pdRestore();{const t=$('edtabs');if(t){t.style.scrollBehavior='auto';t.scrollLeft=tsl;const a=t.querySelector('[aria-selected="true"]');if(a){const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left)t.scrollLeft+=r.left-q.left-8;else if(r.right>q.right)t.scrollLeft+=r.right-q.right+8}t.style.scrollBehavior=''}}
@@ -1699,6 +1700,7 @@ function edAct(a,v,el){
   case'bg':ED.bg=v;edCommit();edAll();return;
   case'choc':ED.choc=v;edCommit();edAll();return;
   case'add':edAdd(v);return;
+  case'swap':if(it&&IT[v]){it.type=v;if(isPel(v))it.s=PEL_S;edCommit();edAll()}return;
   case'col':if(it){it.c=v;edCommit();edAll()}return;
   case'desel':ED.sel=null;edAll();return;
   case'in':if(it){it.inb=!it.inb;edCommit();edAll()}return;
@@ -1740,9 +1742,9 @@ function initEditor(){
  let drag=null;
  svg.addEventListener('pointerdown',e=>{
   const g=e.target.closest('.it');
-  if(!g){if(ED.sel!==null){ED.sel=null;edAll()}return}
+  if(!g){if(e.target.closest('.edbase')){ED.sel=null;ED.tab='base';ED_OPEN='base';edAll();return}if(ED.sel!==null){ED.sel=null;edAll()}return}
   const id=+g.dataset.id,it=ED.items.find(i=>i.id===id);if(!it)return;
-  const wasSel=ED.sel===id;ED.sel=id;if(!wasSel){edCanvas();edPanel()}
+  const wasSel=ED.sel===id;ED.sel=id;if(!wasSel){const c=IT[it.type].cat,tb=c==='globos'?'globos':(c==='peluches'||c==='pelu')?'peluches':null;if(tb){ED.tab=tb;ED_OPEN='swap'+c}edCanvas();edPanel()}/* al tocar una pieza se abre su lista al costado (pedido de Cristian, 2026-12-23) */
   const p=edPt(e);drag={id,dx:it.x-p.x,dy:it.y-p.y,moved:false};
   svg.setPointerCapture(e.pointerId);e.preventDefault();
  });
@@ -1753,6 +1755,8 @@ function initEditor(){
  });
  const end=()=>{if(drag&&drag.moved)edCommit();drag=null;edBar()};
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ const edOpenNow=()=>{if(!ED_OPEN)return;PDFORCE=ED_OPEN;ED_OPEN='';edPanel();PDFORCE='';const pl=$('edpanel');if(pl&&innerWidth<=860)pl.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})};
+ svg.addEventListener('pointerup',()=>setTimeout(edOpenNow,0));
  svg.addEventListener('keydown',e=>{
   const it=ED.items.find(i=>i.id===ED.sel);if(!it)return;
   const st=e.shiftKey?16:4;let ok=true;
@@ -1803,7 +1807,7 @@ const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros',
 const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
 const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:'#ece4fb'};
 const BBRS={rizada:['Rizada','Fina y con rulos'],saten:['Satén','Ancha y lisa'],mixta:['Mixta','Rizadas y de satén']};
-const bbBlank=()=>({tab:'base',env:BBENV0,shape:'cuadrada',bsize:'M',tex:'mate',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
+const bbBlank=()=>({off:{},sel:'',tab:'base',env:BBENV0,shape:'cuadrada',bsize:'M',tex:'mate',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
  inch:34,tint:'clear',bg:'crema',
  cont:{peluche:true,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pel:'p264',tems:['t172','t184'],temOn:true,car:'pel',cg:'todos',cq:'',pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosa','turquesa','amarillo'],amount:62,
  ribStyle:'rizada',ribN:6,ribCols:['rosa','dorado','blanco'],len:120,knotBow:true,knotBowc:'dorado',tassel:false,tasselc:'rosa',
@@ -1946,6 +1950,7 @@ function bbTeddy(B,bx,by,ry,pre,gd){
 }
 function bbScene(B,pre){
  pre=pre||'b';
+ const OF=B.off||{},of=q=>OF[q]||[0,0],PK=[];/* piezas movibles en la vista (pedido de Cristian, 2026-12-23) */
  const D=[],seen=new Set(),gd=(id,x)=>{if(!seen.has(id)){seen.add(id);D.push(x)}return`url(#${id})`};
  const k=B.inch/26,rx=132*k,ry=158*k,sz=BBSZ[B.bsize][1],seed=7;
  const cx=300,yb=698,H=130*sz,yt=yb-H,c=hx(B.bc);
@@ -2015,7 +2020,7 @@ function bbScene(B,pre){
  const EV=bbEnv(B);
  if(EV){const g=BBENVG[EV[4]],mw=(EV[4]==='bolsa'?230:310)*sz,mh=(EV[4]==='bolsa'?300:250)*sz;let w=mw,h=w*EV[3]/EV[2];if(h>mh){h=mh;w=h*EV[2]/EV[3]}
   const x0=cx-w/2,y0=yb+6-h;back='';fill='';bandF='';fw=w;bandX=cx;open=[cx,y0+h*g[2]];
-  front=`<image href="${bbSrc('env',EV[0])}" x="${bbN(x0)}" y="${bbN(y0)}" width="${bbN(w)}" height="${bbN(h)}" preserveAspectRatio="xMidYMax meet"/>`}
+  front=`<image href="${bbSrc('env',EV[0])}" x="${bbN(x0)}" y="${bbN(y0)}" width="${bbN(w)}" height="${bbN(h)}" preserveAspectRatio="xMidYMax meet"/>`;PK.push(['env',x0,y0,w,h])}
  /* globo: posiciones */
  const ox=open[0],oy=open[1];
  const maxLen=oy-1.96*ry-8-66;let len=Math.min(B.len,Math.max(40,maxLen));
@@ -2080,7 +2085,8 @@ function bbScene(B,pre){
  if(B.cont.peluche){const m=BBPELM[B.pel];
   if(m){let h=ry*1.3,w=h*m[2]/m[3];if(w>rx*1.55){w=rx*1.55;h=w*m[3]/m[2]}const yb2=by+ry*.9;
    const sh2=gd(pre+'psh',`<filter id="${pre}psh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>`);
-   lay.push([1e5,`<ellipse cx="${bbN(bx)}" cy="${bbN(yb2-4)}" rx="${bbN(w*.42)}" ry="${bbN(h*.05)}" fill="#000" opacity=".18" filter="${sh2}"/><image href="${bbSrc('pel',B.pel)}" x="${bbN(bx-w/2)}" y="${bbN(yb2-h)}" width="${bbN(w)}" height="${bbN(h)}" preserveAspectRatio="xMidYMax meet"/>`])}
+   const po=of('pel');PK.unshift(['pel',bx-w/2+po[0],yb2-h+po[1],w,h]);
+   lay.push([1e5,`<g transform="translate(${bbN(po[0])} ${bbN(po[1])})"><ellipse cx="${bbN(bx)}" cy="${bbN(yb2-4)}" rx="${bbN(w*.42)}" ry="${bbN(h*.05)}" fill="#000" opacity=".18" filter="${sh2}"/><image href="${bbSrc('pel',B.pel)}" x="${bbN(bx-w/2)}" y="${bbN(yb2-h)}" width="${bbN(w)}" height="${bbN(h)}" preserveAspectRatio="xMidYMax meet"/></g>`])}
   else lay.push([1e5,bbTeddy(B,bx,by,ry,pre,gd)]);}
  lay.sort((a,b)=>a[0]-b[0]);inside=lay.map(l=>l[1]).join('');
  /* nudo */
@@ -2115,10 +2121,11 @@ function bbScene(B,pre){
  let temG='';
  {const SL=[[-1,-.22],[1,-.16],[-.5,-1.02]],list=bbTL(B);
   list.forEach((k,i)=>{const m=BBTEMM[k],ar=m[2]/m[3];let th=ry*1.32,tw=th*ar;if(tw>rx*2.1){tw=rx*2.1;th=tw/ar}/* globos temáticos al doble (pedido de Cristian, 2026-12-22) */
-   const sl=SL[i];let cxT=bx+sl[0]*(rx*(i===2?.55:1)+tw*.42),cyT=by+sl[1]*ry;cxT=clamp(cxT,tw/2+6,594-tw/2);const yTop=Math.max(58,cyT-th/2);
+   const sl=SL[i];let cxT=bx+sl[0]*(rx*(i===2?.55:1)+tw*.42),cyT=by+sl[1]*ry;cxT=clamp(cxT,tw/2+6,594-tw/2);const tof=of('tem:'+k);cxT+=tof[0];const yTop=Math.max(58,cyT-th/2)+tof[1];PK.push(['tem:'+k,cxT-tw/2,yTop,tw,th]);
    const sx=cxT,sy=yTop+th*.96,ex=ox+(i===0?-14:i===1?14:0),ey=oy-4;
    temG+=`<path d="M${bbN(sx)} ${bbN(sy)} Q${bbN((sx+ex)/2+(i===1?-18:18))} ${bbN((sy+ey)/2)} ${bbN(ex)} ${bbN(ey)}" stroke="#9a8fb0" stroke-width="1.3" fill="none" opacity=".8"/><image href="${bbSrc('tem',k)}" x="${bbN(cxT-tw/2)}" y="${bbN(yTop)}" width="${bbN(tw)}" height="${bbN(th)}" preserveAspectRatio="xMidYMid meet"/>`})}
- const scene=(B.nobg?'':`<rect x="-700" y="0" width="2000" height="760" fill="${gBg}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="${760-yb+8}" fill="${gFl}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="3" fill="#fff" opacity=".4"/>`)+`<ellipse cx="${bbN(cx+(B.shape==='cuadrada'?20:8))}" cy="${bbN(yb+2)}" rx="${bbN(shW)}" ry="14" fill="#3b3050" opacity=".3" filter="${gSh}"/>${back}${fill}${temG}${rib}${tass}${balloon}${bowK}${front}${bandF}${boxTx}${boxBow}`;
+ let selR='';if(pre==='b'){BBPK=PK;BBGEO={rx,ry};const sp=B.sel&&PK.find(q=>q[0]===B.sel);if(sp)selR=`<rect x="${bbN(sp[1]-6)}" y="${bbN(sp[2]-6)}" width="${bbN(sp[3]+12)}" height="${bbN(sp[4]+12)}" rx="12" fill="none" stroke="#c0306d" stroke-width="2.5" stroke-dasharray="8 6" pointer-events="none"/>`}
+ const scene=(B.nobg?'':`<rect x="-700" y="0" width="2000" height="760" fill="${gBg}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="${760-yb+8}" fill="${gFl}"/><rect x="-700" y="${bbN(yb-8)}" width="2000" height="3" fill="#fff" opacity=".4"/>`)+`<g transform="translate(${bbN(of('env')[0])} ${bbN(of('env')[1])})"><ellipse cx="${bbN(cx+(B.shape==='cuadrada'?20:8))}" cy="${bbN(yb+2)}" rx="${bbN(shW)}" ry="14" fill="#3b3050" opacity=".3" filter="${gSh}"/>${back}${fill}${temG}${rib}${tass}${balloon}${bowK}${front}${bandF}${boxTx}${boxBow}${selR}</g>`;
  return`<defs>${D.join('')}</defs>${scene}`;
 }
 function bbTile(tex,c){
@@ -2182,11 +2189,13 @@ function bbCarItems(){const B=BB,L=B.car==='pel'?BBPELS:B.car==='env'?BBENVS:BBT
  return L.filter(x=>q?x[1].toLowerCase().includes(q):(B.cg==='todos'||x[4].split('|').includes(B.cg)))}
 function bbStrip(){const B=BB,t=B.car,it=bbCarItems();
  if(!it.length)return`<p class="hint" style="margin:8px 4px">No hay modelos con ese nombre.</p>`;
- return it.map(x=>{const on=t==='env'?B.env===x[0]:t==='pel'?(B.cont.peluche&&B.pel===x[0]):(B.temOn!==false&&(B.tems||[]).includes(x[0]));return`<button type="button" class="bbci${on?' on':''}" data-bb="${t}" data-v="${x[0]}" aria-pressed="${on}" title="${esc(x[1])}"><img src="${bbSrc(t,x[0])}" alt="" loading="lazy" decoding="async"><span>${esc(x[1])}</span></button>`}).join('')}
+ return it.map(x=>{const on=t==='env'?B.env===x[0]:t==='pel'?(B.cont.peluche&&B.pel===x[0]):(B.temOn!==false&&(B.tems||[]).includes(x[0]));const mk=B.sel&&(t==='tem'?B.sel==='tem:'+x[0]:B.sel===t&&on);return`<button type="button" class="bbci${on?' on':''}${mk?' mk':''}" data-bb="${t}" data-v="${x[0]}" aria-pressed="${on}" title="${esc(x[1])}"><img src="${bbSrc(t,x[0])}" alt="" loading="lazy" decoding="async"><span>${esc(x[1])}</span></button>`}).join('')}
 /* Carrusel convertido en lista desplegable (pedido de Cristian, 2026-12-22) */
 function bbDDThumb(B){const t=B.car,k=t==='env'?bbEnv(B)[0]:t==='pel'?(B.cont.peluche?B.pel:''):(bbTL(B)[0]||'');return k?`<span class="bbddt"><img src="${bbSrc(t,k)}" alt=""></span>`:'<span class="bbddt"></span>'}
 function bbCarousel(){const B=BB,t=B.car,sel=t==='env'?(bbEnv(B)?bbEnv(B)[1]:'Caja dibujada a tu gusto'):t==='pel'?(B.cont.peluche&&BBPELM[B.pel]?BBPELM[B.pel][1]:'Sin peluche'):(B.temOn===false?'Sin globos temáticos':(B.tems||[]).length?(B.tems.length+' de '+BBTEMMAX+' elegidos'):'Ninguno elegido');
- return`<div class="bbcar"><div class="bbch"><div class="pills" role="tablist" aria-label="Tipo de modelo"><button type="button" class="pill" role="tab" data-bb="carcat" data-v="pel" aria-selected="${t==='pel'}">Peluches</button><button type="button" class="pill" role="tab" data-bb="carcat" data-v="tem" aria-selected="${t==='tem'}">Globos temáticos</button><button type="button" class="pill" role="tab" data-bb="carcat" data-v="env" aria-selected="${t==='env'}">Cajas y canastos</button></div><small>${esc(sel)}</small></div>
+ const sk=B.sel,sv=sk==='pel'?(B.cont.peluche&&BBPELM[B.pel]?['pel',B.pel,BBPELM[B.pel][1]]:null):sk==='env'?(bbEnv(B)?['env',bbEnv(B)[0],bbEnv(B)[1]]:null):sk&&sk.startsWith('tem:')&&BBTEMM[sk.slice(4)]?['tem',sk.slice(4),BBTEMM[sk.slice(4)][1]]:null;
+ const selC=sv?`<div class="bbsel"><img src="${bbSrc(sv[0],sv[1])}" alt=""><div><small>Pieza marcada en la vista</small><b>${esc(sv[2])}</b></div><div class="bbselb">${sv[0]!=='env'?'<button type="button" class="btn sm" data-bb="selrm">Quitar</button>':''}${B.off&&B.off[sk]?'<button type="button" class="btn sm" data-bb="selreset">A su lugar</button>':''}<button type="button" class="btn sm" data-bb="seldone">Listo</button></div></div>`:'';
+ return`${selC}<div class="bbcar"><div class="bbch"><div class="pills" role="tablist" aria-label="Tipo de modelo"><button type="button" class="pill" role="tab" data-bb="carcat" data-v="pel" aria-selected="${t==='pel'}">Peluches</button><button type="button" class="pill" role="tab" data-bb="carcat" data-v="tem" aria-selected="${t==='tem'}">Globos temáticos</button><button type="button" class="pill" role="tab" data-bb="carcat" data-v="env" aria-selected="${t==='env'}">Cajas y canastos</button></div><small>${esc(sel)}</small></div>
  ${t==='env'?'':`<button type="button" class="bbtog" data-bb="temon" aria-pressed="${B.temOn!==false}"><span class="bbsw" aria-hidden="true"></span><span><b>Incluir globos temáticos</b><small>${B.temOn!==false?'+'+fmt(BBTEMP)+' cada uno, hasta '+BBTEMMAX+' alrededor del bobo':'Solo el globo bobo, sin globos alrededor'}</small></span></button>`}
  <button type="button" class="bbdd" data-bb="cardd" aria-expanded="${!!B.cdo}">${bbDDThumb(B)}<span class="bbddv"><small>${t==='env'?'Caja, canasto o bolsa':t==='pel'?'Peluche':'Globos temáticos'}</small><b>${esc(sel)}</b></span><svg class="pdc" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  ${B.cdo?`<div class="bbddp"><div class="bbcg">${BBGRP[t].map(g=>`<button type="button" class="bbchip" data-bb="cargrp" data-v="${g[0]}" aria-pressed="${B.cg===g[0]}">${g[1]}</button>`).join('')}<input type="search" class="bbcq" data-bbin="cq" value="${esc(B.cq||'')}" placeholder="Buscar" aria-label="Buscar modelo"></div>
@@ -2271,6 +2280,28 @@ function bbSurprise(){
  if(!Object.values(BB.cont).some(Boolean))BB.cont.minis=true;
  bbPanel();bbDraw();
 }
+var BBPK=[],BBGEO={rx:150,ry:180};
+function bbDragInit(){
+ const sv=$('bbsvg');if(!sv||sv.dataset.drag)return;sv.dataset.drag='1';
+ const pt=e=>{const m=sv.getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+ const hit=e=>{const p=pt(e),eo=(BB.off&&BB.off.env)||[0,0],x=p[0]-eo[0],y=p[1]-eo[1],in_=r=>x>=r[1]&&x<=r[1]+r[3]&&y>=r[2]&&y<=r[2]+r[4],q=BBPK.find(r=>r[0]==='pel'&&in_(r))||BBPK.slice().reverse().find(r=>r[0]!=='env'&&r[0]!=='pel'&&in_(r))||BBPK.find(r=>r[0]==='env'&&in_(r));return q?q[0]:''};
+ const lim=(k,o)=>{const L=k==='pel'?[BBGEO.rx*.55,BBGEO.ry*.45]:k==='env'?[170,110]:[260,240];return[clamp(o[0],-L[0],L[0]),clamp(o[1],-L[1],L[1])]};
+ const openFor=k=>{const c=k==='env'?'env':k==='pel'?'pel':'tem';if(k==='env')BB.tab='base';BB.car=c;BB.cg='todos';BB.cq='';BB.cdo=true;bbOpen='';bbPanel();{const m=document.querySelector('#bbcs .bbci.mk'),l=$('bbcs');if(m&&l){const a=m.getBoundingClientRect(),b=l.getBoundingClientRect();l.scrollTop+=a.top-b.top-l.clientHeight/2+a.height/2}}
+  const pl=$('bbpanel');if(pl&&innerWidth<=860)pl.scrollIntoView({block:'nearest',behavior:REDUCED()?'auto':'smooth'})};
+ let dr=null;
+ sv.addEventListener('pointerdown',e=>{if(e.button)return;const k=hit(e);
+  if(!k){if(BB.sel){BB.sel='';bbDraw()}return}
+  e.preventDefault();BB.off=Object.assign({},BB.off);dr={k,p0:pt(e),o0:(BB.off[k]||[0,0]).slice(),id:e.pointerId};
+  try{sv.setPointerCapture(e.pointerId)}catch(x){}
+  sv.classList.add('drag');if(BB.sel!==k){BB.sel=k;openFor(k)}bbDraw()});
+ sv.addEventListener('pointermove',e=>{
+  if(!dr){if(e.pointerType==='mouse')sv.style.cursor=hit(e)?'grab':'';return}
+  const p=pt(e);BB.off[dr.k]=lim(dr.k,[dr.o0[0]+p[0]-dr.p0[0],dr.o0[1]+p[1]-dr.p0[1]]);bbDraw()});
+ const end=()=>{if(!dr)return;dr=null;sv.classList.remove('drag')};
+ sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+ sv.addEventListener('touchstart',e=>{if(e.touches.length===1&&hit(e.touches[0]))e.preventDefault()},{passive:false});
+ sv.addEventListener('dblclick',e=>{const k=hit(e);if(k&&BB.off&&BB.off[k]){BB.off=Object.assign({},BB.off);delete BB.off[k];bbDraw()}});
+}
 function initBobo(){
  const pl=$('bbpanel');if(!pl||pl.dataset.on)return;pl.dataset.on='1';
  pl.addEventListener('click',e=>{
@@ -2287,9 +2318,13 @@ function initBobo(){
   else if(a==='tog'){if(k.startsWith('cont:')){const q=k.slice(5);BB.cont[q]=!BB.cont[q]}else BB[k]=!BB[k]}
   else if(a==='multi'){const l=BB[k],i=l.indexOf(v),mx=k==='pal'?4:3;if(i>=0){if(l.length>1)l.splice(i,1)}else{if(l.length>=mx)l.shift();l.push(v)}}
   else if(a==='carnav'){const st=$('bbcs');if(st)st.scrollBy({left:(+v)*st.clientWidth*.8,behavior:REDUCED()?'auto':'smooth'});return}
+  else if(a==='selrm'){const q=BB.sel;if(q==='pel')BB.cont.peluche=false;else if(q.startsWith('tem:'))BB.tems=(BB.tems||[]).filter(x=>x!==q.slice(4));if(BB.off){BB.off=Object.assign({},BB.off);delete BB.off[q]}BB.sel=''}
+  else if(a==='selreset'){if(BB.off){BB.off=Object.assign({},BB.off);delete BB.off[BB.sel]}}
+  else if(a==='seldone'){BB.sel='';BB.cdo=false}
   else if(a==='cardd'){BB.cdo=!BB.cdo}
   else if(a==='env'){BB.env=v;BB.cdo=false}
   else if(a==='pel'){if(BB.cont.peluche&&BB.pel===v)BB.cont.peluche=false;else{BB.pel=v;BB.cont.peluche=true}BB.cdo=false}
+  else if(a==='tem'&&BB.sel&&BB.sel.startsWith('tem:')&&(BB.tems||[]).includes(BB.sel.slice(4))&&!(BB.tems||[]).includes(v)){const o=BB.sel.slice(4);BB.tems=BB.tems.map(x=>x===o?v:x);if(BB.off&&BB.off[BB.sel]){BB.off=Object.assign({},BB.off);BB.off['tem:'+v]=BB.off[BB.sel];delete BB.off[BB.sel]}BB.sel='tem:'+v}/* con una pieza marcada, elegir otra la reemplaza (pedido de Cristian, 2026-12-23) */
   else if(a==='tem'){if(BB.temOn===false){BB.temOn=true;BB.tems=[]}const l=BB.tems=(BB.tems||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else{if(l.length>=BBTEMMAX)l.shift();l.push(v)}}
   else if(a==='temon'){BB.temOn=BB.temOn===false;if(BB.temOn){if(!(BB.tems||[]).length)BB.tems=bbBlank().tems.slice();BB.car='tem';BB.cg='todos';BB.cq=''}}
   else if(a==='carcat'){BB.car=v;BB.cg='todos';BB.cq='';bbOpen='';BB.cdo=true}
@@ -2317,6 +2352,7 @@ function initBobo(){
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const os=[...pl.querySelectorAll('.ddl .ddo')],i=os.indexOf(document.activeElement);if(!os.length)return;e.preventDefault();os[e.key==='ArrowDown'?(i+1)%os.length:(i<=0?os.length-1:i-1)].focus()}
  });
  document.addEventListener('click',e=>{if(!bbOpen)return;if(e.composedPath().some(n=>n.classList&&n.classList.contains('dd')))return;bbOpen='';bbPanel()});
+ bbDragInit();
  $('bbsur').addEventListener('click',bbSurprise);
  $('bbrst').addEventListener('click',()=>{const t=BB.tab;BB=bbBlank();BB.tab=t;bbPanel();bbDraw()});
  bbPanel();bbDraw();
@@ -2689,7 +2725,7 @@ function start(d){
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
- if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.tex='mate';BB.inch=34;BB.cdo=false;BB.bg=bbBlank().bg;{const z=bbBlank();['ribStyle','ribN','ribCols','len','knotBow','knotBowc','tassel','tasselc'].forEach(k=>BB[k]=z[k]);if(BB.tab==='cintas')BB.tab='base'}BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
+ if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.sel='';BB.tex='mate';BB.inch=34;BB.cdo=false;BB.bg=bbBlank().bg;{const z=bbBlank();['ribStyle','ribN','ribCols','len','knotBow','knotBowc','tassel','tasselc'].forEach(k=>BB[k]=z[k]);if(BB.tab==='cintas')BB.tab='base'}BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
  if(d&&Array.isArray(d.CART))CART=d.CART.filter(c=>c&&PRODS[c.id]&&c.q>0);COUPON=!!(d&&d.COUPON);
  renderPanel(false);update();initSite();initBobo();initShell();
 }
