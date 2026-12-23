@@ -1778,6 +1778,8 @@ const BBPELM=Object.fromEntries(BBPELS.map(x=>[x[0],x])),BBTEMM=Object.fromEntri
 const bbSrc=(t,k)=>'img/catalogo/'+(t==='pel'?'peluches':'globos')+'/'+k+'.webp';
 /* Taller libre: los peluches son las mismas fotos del catálogo del globo bobo */
 BBPELS.forEach(([k,n,w,h])=>{const H=150,W=H*w/h,id='bp_'+k,src=bbSrc('pel',k);IT[id]={cat:'peluches',n,p:BBPLP,c:'blanco',y:330,inb:1,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="-80" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
+/* Taller libre: globos temáticos = mismo catálogo de fotos del globo bobo (pedido de Cristian, 2026-12-22) */
+BBTEMS.forEach(([k,n,w,h])=>{const H=120,W=H*w/h,id='bt_'+k,src=bbSrc('tem',k);IT[id]={cat:'globos',n:n,p:BBTEMP,c:'blanco',y:150,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="${(-H/2).toFixed(1)}" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
 const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros','Perros'],['otros','Otros']],tem:[['todos','Todos'],['cumple','Cumpleaños'],['amor','Amor'],['frases','Frases y letras'],['animales','Animales'],['vehiculos','Vehículos y juegos'],['bebe','Bebé'],['formas','Formas y más']]};
 const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
 const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:'#ece4fb'};
