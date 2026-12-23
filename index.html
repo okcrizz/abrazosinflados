@@ -2105,7 +2105,7 @@ function bbScene(B,pre){
  const shW=B.shape==='cuadrada'?fw*.62+30:fw*.58+8;
  let temG='';
  {const SL=[[-1,-.22],[1,-.16],[-.5,-1.02]],list=bbTL(B);
-  list.forEach((k,i)=>{const m=BBTEMM[k],ar=m[2]/m[3];let th=ry*.66,tw=th*ar;if(tw>rx*1.05){tw=rx*1.05;th=tw/ar}
+  list.forEach((k,i)=>{const m=BBTEMM[k],ar=m[2]/m[3];let th=ry*1.32,tw=th*ar;if(tw>rx*2.1){tw=rx*2.1;th=tw/ar}/* globos temáticos al doble (pedido de Cristian, 2026-12-22) */
    const sl=SL[i];let cxT=bx+sl[0]*(rx*(i===2?.55:1)+tw*.42),cyT=by+sl[1]*ry;cxT=clamp(cxT,tw/2+6,594-tw/2);const yTop=Math.max(58,cyT-th/2);
    const sx=cxT,sy=yTop+th*.96,ex=ox+(i===0?-14:i===1?14:0),ey=oy-4;
    temG+=`<path d="M${bbN(sx)} ${bbN(sy)} Q${bbN((sx+ex)/2+(i===1?-18:18))} ${bbN((sy+ey)/2)} ${bbN(ex)} ${bbN(ey)}" stroke="#9a8fb0" stroke-width="1.3" fill="none" opacity=".8"/><image href="${bbSrc('tem',k)}" x="${bbN(cxT-tw/2)}" y="${bbN(yTop)}" width="${bbN(tw)}" height="${bbN(th)}" preserveAspectRatio="xMidYMid meet"/>`})}
@@ -2198,9 +2198,7 @@ function bbPanel(){
   <div class="lab"><label for="bb_boxText">Texto en la caja (opcional)</label></div><input type="text" id="bb_boxText" data-bbin="boxText" maxlength="22" value="${esc(B.boxText)}" placeholder="Ej: Para ti">`;
  }else if(B.tab==='globo'){
   h=bbSl('inch','Tamaño del globo',B.inch,16,34,B.inch+'"')+`<div class="scale"><span>16"</span><span>34"</span></div>
-  <div class="lab"><span>Cristal del globo</span></div>${bbOpts('tint',B.tint,Object.entries(BBTINT).map(([k,v])=>[k,v[0],'',v[2]?'+'+fmt(v[2]):'']))}
-  <div class="lab"><span>Fondo de la vista</span></div>${bbBgDD()}
-  <p class="hint">El fondo es solo para ver tu diseño. No cambia el pedido.</p>`;
+  <div class="lab"><span>Cristal del globo</span></div>${bbOpts('tint',B.tint,Object.entries(BBTINT).map(([k,v])=>[k,v[0],'',v[2]?'+'+fmt(v[2]):'']))}`;
  }else if(B.tab==='relleno'){
   const c=bbCounts(B.amount);
   h=`<div class="lab"><span>Qué lleva adentro</span></div>${bbContDD()}
@@ -2255,7 +2253,7 @@ function bbSurprise(){
  const pastel=['rosa','rosaviejo','durazno','amarillo','menta','salvia','celeste','lila','blanco','arena','crema','dorado','plata','rosegold'];
  const keep={tab:BB.tab,text:BB.text,font:BB.font};
  BB=Object.assign(bbBlank(),keep,{shape:pick(Object.keys(BBSHAPES)),bsize:pick(Object.keys(BBSZ)),tex:'mate',bc:pick(pastel.slice(0,10)),fill:pick(['viruta','viruta','bombones']),fc:pick(pastel),
-  band:Math.random()>.2,bandc:pick(pastel),inch:16+Math.floor(Math.random()*19),tint:pick(Object.keys(BBTINT)),bg:pick(Object.keys(BBBG)),
+  band:Math.random()>.2,bandc:pick(pastel),inch:16+Math.floor(Math.random()*19),tint:pick(Object.keys(BBTINT)),bg:bbBlank().bg,
   cont:{minis:Math.random()>.2,plumas:Math.random()>.6,confeti:Math.random()>.35,flores:Math.random()>.7,estrellas:Math.random()>.7,peluche:Math.random()>.5},pal:many(COLORS.map(c=>c.id),3),amount:30+Math.floor(Math.random()*70),
   ribStyle:pick(Object.keys(BBRS)),ribN:3+Math.floor(Math.random()*9),ribCols:many(pastel,2),len:70+Math.floor(Math.random()*140),knotBow:Math.random()>.3,knotBowc:pick(pastel),tassel:Math.random()>.65,tasselc:pick(pastel),pel:pick(BBPELS)[0],env:pick(BBENVS)[0],tems:many(BBTEMS.map(x=>x[0]),1+Math.floor(Math.random()*3)),temOn:Math.random()>.25,car:BB.car,cg:'todos',cq:'',pc:pick(Object.keys(BBPL)),pacc:pick(['ninguno','monio','corbatin']),paccc:pick(pastel),vc:pick(['dorado','plata','rosegold','blanco'])});
  if(!Object.values(BB.cont).some(Boolean))BB.cont.minis=true;
@@ -2678,7 +2676,7 @@ function start(d){
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
- if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.tex='mate';BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
+ if(d&&d.BB&&typeof d.BB.shape==='string'){BB=Object.assign(bbBlank(),d.BB);BB.tex='mate';BB.bg=bbBlank().bg;BB.cont=Object.assign(bbBlank().cont,d.BB.cont||{});if(!Array.isArray(BB.tems)||!BB.tems.some(k=>BBTEMM[k]))BB.tems=bbBlank().tems;if(!BBPELM[BB.pel])BB.pel=bbBlank().pel;if(!BBGRP[BB.car])BB.car='pel'}
  if(d&&Array.isArray(d.CART))CART=d.CART.filter(c=>c&&PRODS[c.id]&&c.q>0);COUPON=!!(d&&d.COUPON);
  renderPanel(false);update();initSite();initBobo();initShell();
 }
