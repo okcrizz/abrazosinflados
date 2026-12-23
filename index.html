@@ -595,6 +595,8 @@ textarea{min-height:80px;resize:vertical}
 .selc{border:2px dashed var(--accent);border-radius:20px;padding:12px 14px 14px;margin-bottom:16px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));animation:enter .35s var(--spring)}
 .edr{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px}
+/* flechas a los costados de las pestañas del taller (pedido de Cristian, 2026-12-22) */
+.edtw{margin-bottom:12px}.edtw .pills{flex:1;min-width:0;padding:2px 0;scrollbar-width:none;scroll-behavior:smooth}.edtw .pills::-webkit-scrollbar{display:none}.edtw .pill{flex:none}
 .pill{border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .2s var(--spring),background .15s,border-color .15s}
 .pill:hover{transform:translateY(-2px)}
 .pill[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -1647,7 +1649,7 @@ function edText(){
  return L.join('; ')+'.';
 }
 function edPanel(){
- let h=selCard()+`<div class="pills" role="tablist">${TABS.map(t=>`<button type="button" role="tab" aria-selected="${ED.tab===t[0]}" class="pill" data-ed="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+ let h=selCard()+`<div class="bbcw edtw"><button type="button" class="ib bbcn" data-ed="tabnav" data-v="-1" aria-label="Ver secciones anteriores">‹</button><div class="pills" id="edtabs" role="tablist">${TABS.map(t=>`<button type="button" role="tab" aria-selected="${ED.tab===t[0]}" class="pill" data-ed="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><button type="button" class="ib bbcn" data-ed="tabnav" data-v="1" aria-label="Ver más secciones">›</button></div>`;
  const p=edPrice();
  if(ED.tab==='base'){
   h+=`<div class="lab"><span>Caja o canastillo en existencia</span></div>${edOpts('base',ED.base,Object.entries(BASES).map(([k,v])=>[k,v.n,fmt(v.p)]))}
@@ -1670,7 +1672,7 @@ function edPanel(){
  }else{
   h+=edAddDD(ED.tab,({globos:'Agregar un globo',peluches:'Agregar un peluche',detalles:'Agregar un detalle'})[ED.tab]||'Agregar una pieza');
  }
- $('edpanel').innerHTML=h;pdRestore();
+ const tsl=$('edtabs')?$('edtabs').scrollLeft:0;$('edpanel').innerHTML=h;pdRestore();{const t=$('edtabs');if(t){t.style.scrollBehavior='auto';t.scrollLeft=tsl;const a=t.querySelector('[aria-selected="true"]');if(a){const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left)t.scrollLeft+=r.left-q.left-8;else if(r.right>q.right)t.scrollLeft+=r.right-q.right+8}t.style.scrollBehavior=''}}
 }
 function edAll(){edCanvas();edPanel();edBar()}
 
@@ -1686,6 +1688,7 @@ function edAct(a,v,el){
  switch(a){
   case'ptog':if(it){const k=v;it.po=Object.assign({},it.po);it.po[k]=!mkP(it).on(k);edCommit();edAll()}return;
   case'tab':ED.tab=v;edPanel();return;
+  case'tabnav':{const t=$('edtabs');if(t)t.scrollBy({left:(+v)*t.clientWidth*.7,behavior:REDUCED()?'auto':'smooth'});return}
   case'base':ED.base=v;ED.size=BASES[v].sz;ED.bc=BASES[v].c;ED.cq=Math.min(ED.cq,spots(BASES[v].sh).length);edCommit();edAll();return;
   case'bsize':ED.size=v;edCommit();edAll();return;
   case'bcol':ED.bc=v;edCommit();edAll();return;
