@@ -413,6 +413,7 @@ body{overflow-x:clip}
 .tile img.catph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .4s var(--spring)}
 .tile:hover img.catph{transform:scale(1.05)}
 .pdth img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.pdth img.ctn{object-fit:contain;border-radius:0}
 #catalogo .ls b{color:var(--ink)}
 </style>
 <section class="s2" id="precios"><span class="plx" data-plx=".18" style="width:340px;height:340px;left:-120px;top:60px;background:#ffc6dc"></span><span class="plx" data-plx="-.14" style="width:300px;height:300px;right:-100px;top:240px;background:#bcd0ff"></span><div class="wrap">
@@ -1527,7 +1528,7 @@ const PELU=[
  ['p_palta','Palta',0,4490,8000,'palta','verde',{},{}],
  ['p_hambur','Hamburguesa chica',0,3990,7000,'burger','naranja',{},{}]
 ];
-PELU.forEach(([k,n,cm,cost,p,kind,c,po,pc])=>{const flat=kind==='palta'||kind==='burger';IT[k]={cat:'peluches',n:n+(cm?' '+cm+' cm':''),p,cost,c,y:335,inb:1,po,pc,draw:kind==='palta'?dPalta:kind==='burger'?dBurger:(cc,t,o)=>dPlush(cc,kind,o)};PARTS[k]=flat?[]:PLP});
+PELU.forEach(([k,n,cm,cost,p,kind,c,po,pc])=>{const flat=kind==='palta'||kind==='burger';IT[k]={cat:'pelu',n:n+(cm?' '+cm+' cm':''),p,cost,c,y:335,inb:1,po,pc,draw:kind==='palta'?dPalta:kind==='burger'?dBurger:(cc,t,o)=>dPlush(cc,kind,o)};PARTS[k]=flat?[]:PLP});
 PARTS.foilred=['hilo','brillo'];PARTS.figura=['hilo','arrugas','brillo'];PARTS.palabra=['hilo','brillo'];PARTS.evaletra=[];
 
 /* ---------- bases ---------- */
@@ -1568,7 +1569,7 @@ function dChoc(t,i,x,y){
 
 /* ---------- estado ---------- */
 const edBlank=()=>({tab:'base',sel:null,base:'cuadrille',size:'M',bc:'arena',ribbon:'lisa',rc:'dorado',choc:'bombon',cq:12,bg:'lila',uid:6,
- items:[{id:1,type:'latex',x:225,y:150,s:1.05,r:-6,c:'fucsia',t:'',inb:false},{id:2,type:'latex',x:322,y:104,s:1.15,r:3,c:'dorado',t:'',inb:false},{id:3,type:'foilcor',x:425,y:150,s:1,r:8,c:'rojo',t:'',inb:false},{id:4,type:'p_osolazo',x:320,y:338,s:1,r:0,c:'choco',t:'',inb:true,po:{mono:true},pc:{mono:'burdeos'}},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
+ items:[{id:1,type:'latex',x:225,y:150,s:1.05,r:-6,c:'fucsia',t:'',inb:false},{id:2,type:'latex',x:322,y:104,s:1.15,r:3,c:'dorado',t:'',inb:false},{id:3,type:'foilcor',x:425,y:150,s:1,r:8,c:'rojo',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
  hist:[],redo:[],msg:''});
 let ED=edBlank();
 const edSnap=()=>JSON.parse(JSON.stringify({base:ED.base,size:ED.size,bc:ED.bc,ribbon:ED.ribbon,rc:ED.rc,choc:ED.choc,cq:ED.cq,bg:ED.bg,items:ED.items,uid:ED.uid}));
@@ -1581,7 +1582,9 @@ function edPrice(){
 }
 
 /* ---------- lienzo ---------- */
-const itTf=i=>`translate(${i.x} ${i.y}) rotate(${i.r}) scale(${i.s})`;
+/* Peluches: tamaño único 150 % (pedido de Cristian, 2026-12-22) */
+const PEL_S=1.5,isPel=t=>!!IT[t]&&(IT[t].cat==='peluches'||IT[t].cat==='pelu'),itS=i=>isPel(i.type)?PEL_S:i.s;
+const itTf=i=>`translate(${i.x} ${i.y}) rotate(${i.r}) scale(${itS(i)})`;
 const itSvg=i=>`<g class="it${ED.sel===i.id?' sel':''}" data-id="${i.id}" transform="${itTf(i)}">${IT[i.type].draw(i.c,i.t,mkP(i))}</g>`;
 function edDefs(){
  let d=`<radialGradient id="edshd" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></radialGradient>`;
@@ -1621,7 +1624,7 @@ function edBar(){
 const swb=id=>CC(id).chrome?`linear-gradient(135deg,#fff,${hx(id)} 40%,#6e6a5c)`:hx(id);
 const edSw=(a,sel,ids)=>pdg('ed',a,ids.map(id=>({v:id,n:CC(id).n,sw:[swb(id)]})),sel,'Elige un color',{cols:1,id:'x'});
 const edOpts=(a,sel,o)=>pdg('ed',a,o.map(x=>({v:x[0],n:x[1],p:x[2]})),sel,'Elige una opción');
-const edAddDD=(cat,ph)=>pdg('ed','add',Object.keys(IT).filter(k=>IT[k].cat===cat).map(k=>{const d=IT[k];return{v:k,n:d.n,p:'+'+fmt(d.p),svg:PHOTO[k]?`<img src='img/catalogo/${PHOTO[k]}.jpg' alt='' loading='lazy'>`:`<svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'',mkP(d))}</svg>`}}),null,ph,{keep:1,id:cat});
+const edAddDD=(cat,ph)=>pdg('ed','add',Object.keys(IT).filter(k=>IT[k].cat===cat).map(k=>{const d=IT[k];return{v:k,n:d.n,p:'+'+fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:PHOTO[k]?`<img src='img/catalogo/${PHOTO[k]}.jpg' alt='' loading='lazy'>`:`<svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'',mkP(d))}</svg>`}}),null,ph,{keep:1,id:cat});
 const edTile=k=>{const d=IT[k];return`<button type="button" class="opt edt" data-ed="add" data-v="${k}"><svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'')}</svg><b>${d.n}</b><span class="pr">+${fmt(d.p)}</span></button>`};
 function edParts(it){
  const pl=PARTS[it.type]||[];if(!pl.length)return'';const pp=mkP(it);
@@ -1629,8 +1632,8 @@ function edParts(it){
 function selCard(){
  const it=ED.items.find(i=>i.id===ED.sel),d=it&&IT[it.type];
  if(!it)return`<p class="hint" style="margin:0 0 14px">Toca una pieza del lienzo, o agrega una, para cambiar su color, tamaño, giro y posición.</p>`;
- return`<div class="selc"><div class="lab"><b>${d.n}</b><button type="button" class="lnk" data-ed="desel">Listo</button></div>${edSw('col',it.c,d.cat==='globos'?COLORS.map(c=>c.id):EDCOLS)}
- <label class="lab" for="edsz">Tamaño <output id="edszo">${Math.round(it.s*100)} %</output></label><input id="edsz" type="range" min="40" max="220" value="${Math.round(it.s*100)}" data-edin="sz">
+ return`<div class="selc"><div class="lab"><b>${d.n}</b><button type="button" class="lnk" data-ed="desel">Listo</button></div>${d.ph?'':edSw('col',it.c,d.cat==='globos'?COLORS.map(c=>c.id):EDCOLS)}
+ ${isPel(it.type)?`<div class="lab"><span>Tamaño</span><output>Tamaño único 150 %</output></div>`:`<label class="lab" for="edsz">Tamaño <output id="edszo">${Math.round(it.s*100)} %</output></label><input id="edsz" type="range" min="40" max="220" value="${Math.round(it.s*100)}" data-edin="sz">`}
  <label class="lab" for="edrot">Giro <output id="edroto">${it.r}°</output></label><input id="edrot" type="range" min="-180" max="180" value="${it.r}" data-edin="rot">
  ${edParts(it)}${d.tmax?`<label class="lab" for="edtx">Texto</label><input id="edtx" type="text" maxlength="${d.tmax}" value="${esc(it.t)}" data-edin="txt" autocomplete="off">`:''}
  <div class="edr"><button type="button" class="btn sm" data-ed="in">${it.inb?'Sacar de la caja':'Meter en la caja'}</button><button type="button" class="btn sm" data-ed="dup">Duplicar</button><button type="button" class="btn sm" data-ed="front">Al frente</button><button type="button" class="btn sm" data-ed="back">Atrás</button><button type="button" class="btn sm del" data-ed="del">Quitar</button></div></div>`;
@@ -1658,7 +1661,7 @@ function edPanel(){
   h+=`<div class="sum"><div class="row"><div class="nm"><b>${BASES[ED.base].n}</b></div><span>${fmt(p.base)}</span></div>
   ${p.rb?`<div class="row"><div class="nm"><b>${RIBS[ED.ribbon].n}</b></div><span>${fmt(p.rb)}</span></div>`:''}
   <div class="row"><div class="nm"><b>${p.q} ${CHOC[ED.choc].n.toLowerCase()}</b></div><span>${fmt(p.ch)}</span></div>
-  ${ED.items.map(i=>`<div class="row"><div class="nm"><b>${IT[i.type].n}</b><span>${esc(i.t||CC(i.c).n)}</span></div><span>${fmt(IT[i.type].p)}</span></div>`).join('')}</div>
+  ${ED.items.map(i=>`<div class="row"><div class="nm"><b>${IT[i.type].n}</b><span>${esc(i.t||(IT[i.type].ph?'Foto del catálogo':CC(i.c).n))}</span></div><span>${fmt(IT[i.type].p)}</span></div>`).join('')}</div>
   <div class="tot"><span>Total de ejemplo</span><span>${fmt(p.total)}</span></div>
   <p class="pay">Los precios son de ejemplo. Falta definir fecha, comuna y pago, igual que en el paso a paso.</p>
   <div class="nav"><button class="btn" type="button" data-ed="copy">Copiar pedido</button><button class="btn pri" type="button" data-ed="order">Pedir este adorno</button></div><p class="hint" id="edcm" role="status">${esc(ED.msg)}</p>`;
@@ -1673,7 +1676,7 @@ function edAll(){edCanvas();edPanel();edBar()}
 function edAdd(k,x,y){
  const d=IT[k],jx=(Math.random()-.5)*160;
  const it={id:ED.uid++,type:k,x:clamp(x??(320+(d.inb?jx*.5:jx)),40,600),y:y??d.y,s:1,r:Math.round((Math.random()-.5)*14),c:d.c,t:d.t||'',inb:!!d.inb,po:d.po?Object.assign({},d.po):undefined,pc:d.pc?Object.assign({},d.pc):undefined};
- ED.items.push(it);ED.sel=it.id;edCommit();edAll();
+ if(isPel(it.type))it.s=PEL_S;ED.items.push(it);ED.sel=it.id;edCommit();edAll();
 }
 function edAct(a,v,el){
  const it=ED.items.find(i=>i.id===ED.sel);
@@ -1721,7 +1724,7 @@ function initEditor(){
   const it=ED.items.find(i=>i.id===ED.sel);
   if(k==='cq'){ED.cq=+e.target.value;$('edcqo').textContent=edPrice().q}
   else if(!it)return;
-  else if(k==='sz'){it.s=+e.target.value/100;$('edszo').textContent=e.target.value+' %'}
+  else if(k==='sz'&&!isPel(it.type)){it.s=+e.target.value/100;$('edszo').textContent=e.target.value+' %'}
   else if(k==='rot'){it.r=+e.target.value;$('edroto').textContent=e.target.value+'°'}
   else if(k==='txt')it.t=e.target.value;
   edCanvas();edBar();
@@ -1747,6 +1750,7 @@ function initEditor(){
   const it=ED.items.find(i=>i.id===ED.sel);if(!it)return;
   const st=e.shiftKey?16:4;let ok=true;
   if(e.key==='ArrowLeft')it.x-=st;else if(e.key==='ArrowRight')it.x+=st;else if(e.key==='ArrowUp')it.y-=st;else if(e.key==='ArrowDown')it.y+=st;
+  else if(isPel(it.type)&&'+=-'.includes(e.key)){}
   else if(e.key==='+'||e.key==='=')it.s=Math.min(2.2,it.s+.05);else if(e.key==='-')it.s=Math.max(.4,it.s-.05);
   else if(e.key==='['){it.r=Math.max(-180,it.r-5)}else if(e.key===']'){it.r=Math.min(180,it.r+5)}
   else if(e.key==='Delete'||e.key==='Backspace'){edAct('del');e.preventDefault();return}
@@ -1773,6 +1777,8 @@ const BBPELS=[["p237","Bulldog ojos azules",346,420,"perros"],["p236","Bulldog s
 const BBTEMS=[["t061","Abeja",300,293,"animales"],["t216","Anillo de diamante",185,300,"amor|formas"],["t215","Arcoíris",300,263,"formas"],["t020","Arcoíris con nubes",300,223,"formas"],["t214","Arcoíris con nubes 2",300,222,"formas"],["t008","Auto amarillo",300,219,"vehiculos"],["t213","Auto amarillo 2",300,228,"vehiculos"],["t211","Auto de carrera",300,157,"vehiculos"],["t057","Auto de policía",300,212,"vehiculos"],["t212","Auto de policía 2",300,162,"vehiculos"],["t051","Avión",300,176,"vehiculos"],["t144","Bautizo",300,157,"bebe|frases"],["t154","Bienvenida dorado",300,94,"frases"],["t153","Bienvenida plateado",300,87,"frases"],["t123","Bienvenido, te extrañamos",249,300,"frases"],["t124","Bienvenido, te extrañamos 2",251,300,"frases"],["t036","Bigote",300,123,"formas"],["t210","Bigote 2",300,124,"formas"],["t021","Botella de champaña",104,300,"formas"],["t208","Botella de champaña dorada",121,300,"formas"],["t207","Botella smoking",116,300,"formas"],["t034","Botella Te quiero",107,300,"amor|frases"],["t206","Caballito de mar",162,300,"animales"],["t058","Camaleón",300,278,"animales"],["t204","Camión rojo",300,258,"vehiculos"],["t203","Canasta de flores",294,300,"formas"],["t019","Cangrejo",300,236,"animales"],["t201","Cangrejo 2",300,187,"animales"],["t027","Caracol",261,300,"animales"],["t200","Caracol 2",290,300,"animales"],["t198","Carrito de golf",300,256,"vehiculos"],["t023","Carro bomba",300,224,"vehiculos"],["t055","Carro bomba con cara",300,250,"vehiculos"],["t056","Carruaje de princesa",300,259,"vehiculos"],["t197","Casino",300,183,"formas"],["t038","Castillo de princesa",222,300,"formas"],["t035","Cebra",165,300,"animales"],["t196","Cebra cara",210,300,"animales"],["t048","Chupete",185,300,"bebe"],["t195","Chupetes Te amo",291,300,"amor|frases"],["t050","Coche de bebé",271,300,"bebe"],["t014","Cohete",189,300,"vehiculos"],["t180","Cohete espacial cuadrado",295,300,"vehiculos"],["t011","Cola de sirena",163,300,"formas"],["t193","Cola de sirena 2",171,300,"formas"],["t192","Concha de mar",285,300,"formas"],["t188","Conejita rosada",155,300,"animales"],["t002","Conejito",166,300,"animales"],["t133","Conejito con corbata",179,300,"animales"],["t191","Conejito orejas de lunares",200,300,"animales"],["t190","Conejo con lazo",209,300,"animales"],["t187","Conejo de Pascua",162,300,"animales"],["t013","Control de videojuego",300,194,"vehiculos"],["t186","Control Level Up Birthday",300,193,"cumple|vehiculos"],["t185","Corazón Love You",279,300,"amor|frases"],["t184","Corazón rosado",300,275,"amor|formas"],["t012","Corona celeste",300,270,"formas"],["t183","Corona celeste 2",300,283,"formas"],["t181","Cupcake Feliz cumpleaños",235,300,"cumple|frases"],["t037","Dinosaurio amarillo",263,300,"animales"],["t179","Dinosaurio bebé",204,300,"animales"],["t032","Dinosaurio cuello largo",300,293,"animales"],["t017","Dinosaurio verde",196,300,"animales"],["t178","Dinosaurio verde 2",300,202,"animales"],["t024","Dulce",300,179,"formas"],["t202","Dulce arcoíris",300,181,"formas"],["t182","Eres lo mejor",293,300,"frases"],["t194","Eres lo mejor 2",297,300,"frases"],["t169","Estrella con estrellas",288,300,"formas"],["t005","Estrella de mar",295,300,"animales"],["t171","Estrella de mar 2",297,300,"animales"],["t173","Estrella explosión",277,300,"formas"],["t172","Estrella Feliz cumpleaños",293,300,"cumple|frases"],["t175","Estrella Feliz cumpleaños 2",286,300,"cumple|frases"],["t174","Estrella negra",300,294,"formas"],["t152","Felicidades",300,148,"frases"],["t151","Feliz Aniversario",300,187,"amor|frases"],["t165","Feliz cumpleaños colores",226,300,"cumple|frases"],["t125","Feliz cumpleaños estrellas",273,300,"cumple|frases"],["t138","Feliz cumpleaños flores",267,300,"cumple|frases"],["t042","Feliz cumpleaños globos",257,300,"cumple|frases"],["t176","Feliz cumpleaños sirena",271,300,"cumple|frases"],["t150","Feliz Día arcoíris",300,120,"frases"],["t168","Feliz Día del Niño",283,300,"frases"],["t209","Feliz Día del Niño cuadrado",225,300,"frases"],["t167","Feliz Día Mamá",276,300,"frases"],["t149","Feliz Día rojo",300,93,"frases"],["t006","Flamenco",190,300,"animales"],["t166","Flamenco con corona",300,300,"animales"],["t033","Gatita",211,300,"animales"],["t164","Get Well Soon",257,300,"frases"],["t028","Globo aerostático",180,300,"vehiculos"],["t163","Globo aerostático Love",223,300,"amor"],["t129","Happy Birthday cohete",257,300,"cumple"],["t160","Happy Easter",277,300,"frases"],["t018","Helado",120,300,"formas"],["t162","Helado con carita",121,300,"formas"],["t161","Helado Have a sweet day",163,300,"frases"],["t043","Helicóptero",300,244,"vehiculos"],["t159","Jarra de cerveza",207,300,"formas"],["t039","Jirafa",157,300,"animales"],["t041","Koala",300,235,"animales"],["t158","Labial",115,300,"formas"],["t157","Langosta",172,300,"animales"],["t156","Lazo azul",300,226,"formas"],["t155","Letra H dorada",204,300,"frases"],["t052","León",225,300,"animales"],["t148","Love dorado vertical",150,300,"amor|frases"],["t147","Love oro rosa",300,212,"amor|frases"],["t146","Love rojo",300,215,"amor|frases"],["t145","Love rojo vertical",174,300,"amor|frases"],["t016","Luna con estrellas",234,300,"formas"],["t141","Luna con estrellas 2",242,300,"formas"],["t128","Luna dorada",222,300,"formas"],["t053","Mamadera Welcome Baby",122,300,"bebe|frases"],["t029","Mariposa",300,224,"animales"],["t199","Mejórate pronto",285,300,"frases"],["t060","Mono",250,300,"animales"],["t026","Monster truck",300,231,"vehiculos"],["t189","Monstruito orejón",199,300,"animales"],["t022","Monstruo verde",185,300,"animales"],["t140","Monstruo verde 2",168,300,"animales"],["t205","Monstruo verde 3",172,300,"animales"],["t137","Muñequita",192,300,"bebe"],["t001","Oso Love",261,300,"amor|animales"],["t134","Oso Love café",266,300,"amor|animales"],["t004","Panda",206,300,"animales"],["t132","Patín arcoíris",232,300,"formas"],["t136","Patín arcoíris 2",235,300,"formas"],["t031","Pelota de básquetbol",253,300,"formas"],["t131","Pelota de básquetbol 2",242,300,"formas"],["t135","Pelota de básquetbol 3",248,300,"formas"],["t130","Pelota de béisbol",238,300,"formas"],["t054","Perezoso Happy Birthday",246,300,"cumple"],["t059","Perezoso Happy Birthday 2",255,300,"cumple"],["t170","Pterodáctilo",300,252,"animales"],["t025","Que tengas un feliz viaje",247,300,"frases"],["t127","Ramo de estrellas",223,300,"cumple"],["t046","Ramo de globos",207,300,"cumple"],["t126","Redondo arcoíris rosado",260,300,"formas"],["t139","Redondo arcoíris rosado 2",258,300,"formas"],["t040","Retroexcavadora",300,199,"vehiculos"],["t030","Scooter rojo",300,208,"vehiculos"],["t142","Set dinosaurios",232,300,"cumple|animales"],["t015","Sol guiñando",300,293,"formas"],["t143","Te amo dorado",300,107,"amor|frases"],["t047","Tiburón",300,255,"animales"],["t010","Torta de cumpleaños",212,300,"cumple"],["t045","Tren",300,227,"vehiculos"],["t049","Triceratops",300,210,"animales"],["t177","Triceratops café",300,147,"animales"],["t009","Vaca",226,300,"animales"],["t044","Vaca sentada",222,300,"animales"],["t007","Vaso Happy Birthday",151,300,"cumple"],["t003","Zorro",213,300,"animales"]];
 const BBPELM=Object.fromEntries(BBPELS.map(x=>[x[0],x])),BBTEMM=Object.fromEntries(BBTEMS.map(x=>[x[0],x]));
 const bbSrc=(t,k)=>'img/catalogo/'+(t==='pel'?'peluches':'globos')+'/'+k+'.webp';
+/* Taller libre: los peluches son las mismas fotos del catálogo del globo bobo */
+BBPELS.forEach(([k,n,w,h])=>{const H=150,W=H*w/h,id='bp_'+k,src=bbSrc('pel',k);IT[id]={cat:'peluches',n,p:BBPLP,c:'blanco',y:330,inb:1,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="-80" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
 const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros','Perros'],['otros','Otros']],tem:[['todos','Todos'],['cumple','Cumpleaños'],['amor','Amor'],['frases','Frases y letras'],['animales','Animales'],['vehiculos','Vehículos y juegos'],['bebe','Bebé'],['formas','Formas y más']]};
 const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
 const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:'#ece4fb'};
