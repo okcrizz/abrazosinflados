@@ -697,7 +697,7 @@ textarea{min-height:80px;resize:vertical}
 </div></section>
 <section class="tal" id="taller"><div class="wrap">
   <h2>Taller libre</h2>
-  <p class="ls">Arma cualquier adorno a mano: elige una caja o canasto y agrégale globos, peluches y detalles. Arrastra cada pieza donde quieras. Globos y peluches van en tamaño único.</p>
+  <p class="ls">Arma cualquier adorno a mano: elige una caja o canasto y agrégale globos y peluches. Arrastra cada pieza donde quieras. Globos y peluches van en tamaño único.</p>
   <div class="ed">
     <div class="edv" id="edv">
       <div class="edt"><div class="edb"><button type="button" class="btn sm" id="edundo" data-ed="undo">Deshacer</button><button type="button" class="btn sm" id="edredo" data-ed="redo">Rehacer</button><button type="button" class="btn sm" data-ed="clear">Vaciar</button></div><span class="edtip">Arrastra las piezas. Con el teclado: flechas, + y −.</span></div>
@@ -1577,7 +1577,7 @@ function dChoc(t,i,x,y){
 
 /* ---------- estado ---------- */
 const edBlank=()=>({tab:'base',sel:null,base:'e_ek03',size:'M',bc:'blanco',ribbon:'none',rc:'dorado',choc:'bombon',cq:0,bg:'lila',uid:6,
- items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true},{id:5,type:'lazo',x:320,y:396,s:1,r:0,c:'dorado',t:'',inb:false}],
+ items:[{id:1,type:'bt_t172',x:190,y:125,s:1.5,r:-6,c:'blanco',t:'',inb:false},{id:2,type:'bt_t184',x:450,y:125,s:1.5,r:6,c:'blanco',t:'',inb:false},{id:4,type:'bp_p264',x:320,y:330,s:1,r:0,c:'blanco',t:'',inb:true}],
  hist:[],redo:[],msg:''});
 let ED=edBlank();
 const edSnap=()=>JSON.parse(JSON.stringify({base:ED.base,size:ED.size,bc:ED.bc,ribbon:ED.ribbon,rc:ED.rc,choc:ED.choc,cq:ED.cq,bg:ED.bg,items:ED.items,uid:ED.uid}));
@@ -1635,7 +1635,7 @@ const swb=id=>CC(id).chrome?`linear-gradient(135deg,#fff,${hx(id)} 40%,#6e6a5c)`
 const edSw=(a,sel,ids)=>pdg('ed',a,ids.map(id=>({v:id,n:CC(id).n,sw:[swb(id)]})),sel,'Elige un color',{cols:1,id:'x'});
 const edOpts=(a,sel,o)=>pdg('ed',a,o.map(x=>({v:x[0],n:x[1],p:x[2]})),sel,'Elige una opción');
 /* Globos dibujados quitados del taller: solo quedan las fotos del catálogo (pedido de Cristian, 2026-12-22) */
-const edHidden=k=>IT[k].cat==='globos'&&!IT[k].ph;
+const edHidden=k=>(IT[k].cat==='globos'&&!IT[k].ph)||IT[k].cat==='detalles'||IT[k].cat==='dulces';/* detalles quitados (pedido de Cristian, 2026-12-22) */
 const edAddDD=(cat,ph)=>pdg('ed','add',Object.keys(IT).filter(k=>IT[k].cat===cat&&!edHidden(k)).map(k=>{const d=IT[k];return{v:k,n:d.n,p:'+'+fmt(d.p),svg:d.img?`<img class='ctn' src='${d.img}' alt='' loading='lazy'>`:PHOTO[k]?`<img src='img/catalogo/${PHOTO[k]}.jpg' alt='' loading='lazy'>`:`<svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'',mkP(d))}</svg>`}}),null,ph,{keep:1,id:cat});
 const edTile=k=>{const d=IT[k];return`<button type="button" class="opt edt" data-ed="add" data-v="${k}"><svg viewBox="-58 -66 116 156" aria-hidden="true">${d.draw(d.c,d.t||'')}</svg><b>${d.n}</b><span class="pr">+${fmt(d.p)}</span></button>`};
 function edParts(it){
@@ -1649,7 +1649,7 @@ function selCard(){
  ${edParts(it)}${d.tmax?`<label class="lab" for="edtx">Texto</label><input id="edtx" type="text" maxlength="${d.tmax}" value="${esc(it.t)}" data-edin="txt" autocomplete="off">`:''}
  <div class="edr"><button type="button" class="btn sm" data-ed="in">${it.inb?'Sacar de la caja':'Meter en la caja'}</button><button type="button" class="btn sm" data-ed="dup">Duplicar</button><button type="button" class="btn sm" data-ed="front">Al frente</button><button type="button" class="btn sm" data-ed="back">Atrás</button><button type="button" class="btn sm del" data-ed="del">Quitar</button></div></div>`;
 }
-const TABS=[['base','Base'],['globos','Globos'],['peluches','Peluches'],['detalles','Detalles'],['res','Resumen']];
+const TABS=[['base','Base'],['globos','Globos'],['peluches','Peluches'],['res','Resumen']];
 function edText(){
  const p=edPrice(),cnt={};ED.items.forEach(i=>cnt[IT[i.type].n]=(cnt[IT[i.type].n]||0)+1);
  const L=[BASES[ED.base].img?BASES[ED.base].n:BASES[ED.base].n+', color '+CC(ED.bc).n.toLowerCase()].concat(ED.ribbon==='none'?[]:[RIBS[ED.ribbon].n+' '+CC(ED.rc).n.toLowerCase()],(p.q?[p.q+' '+CHOC[ED.choc].n.toLowerCase()]:[]).concat(Object.entries(cnt).map(([n,c])=>c+' × '+n.toLowerCase())));
@@ -2687,7 +2687,7 @@ function initShell(){
 /* ============ Inicio y estado entre versiones ============ */
 function start(d){
  S=Object.assign(blank(),(d&&d.S)||{});
- if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base]||!BASES[ED.base].img)ED.base=ED_BASE0;ED.ribbon='none';ED.cq=0;if(ED.tab==='choc')ED.tab='base';/* chocolates fuera hasta tener catálogo (pedido de Cristian, 2026-12-22) */ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
+ if(d&&d.ED&&Array.isArray(d.ED.items)){ED=Object.assign(edBlank(),d.ED);if(!BASES[ED.base]||!BASES[ED.base].img)ED.base=ED_BASE0;ED.ribbon='none';ED.cq=0;if(ED.tab==='choc'||ED.tab==='detalles')ED.tab='base';/* chocolates fuera hasta tener catálogo (pedido de Cristian, 2026-12-22) */ED.items=ED.items.filter(i=>IT[i.type]&&!edHidden(i.type));ED.bg=edBlank().bg}
  if(!S.cal||typeof S.cal.y!=='number')S.cal={y:TODAY.getFullYear(),m:TODAY.getMonth()};
  if(S.item&&!ITEMS[S.item]){S.item=null;S.size=null}
  if(S.step>S.max)S.max=S.step;
