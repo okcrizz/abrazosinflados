@@ -2324,6 +2324,7 @@ function initBobo(){
   else if(a==='cardd'){BB.cdo=!BB.cdo}
   else if(a==='env'){BB.env=v;BB.cdo=false}
   else if(a==='pel'){if(BB.cont.peluche&&BB.pel===v)BB.cont.peluche=false;else{BB.pel=v;BB.cont.peluche=true}BB.cdo=false}
+  else if(a==='tem'&&BB.sel&&BB.sel.startsWith('tem:')&&(BB.tems||[]).includes(BB.sel.slice(4))&&!(BB.tems||[]).includes(v)){const o=BB.sel.slice(4);BB.tems=BB.tems.map(x=>x===o?v:x);if(BB.off&&BB.off[BB.sel]){BB.off=Object.assign({},BB.off);BB.off['tem:'+v]=BB.off[BB.sel];delete BB.off[BB.sel]}BB.sel='tem:'+v}/* con una pieza marcada, elegir otra la reemplaza (pedido de Cristian, 2026-12-23) */
   else if(a==='tem'){if(BB.temOn===false){BB.temOn=true;BB.tems=[]}const l=BB.tems=(BB.tems||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else{if(l.length>=BBTEMMAX)l.shift();l.push(v)}}
   else if(a==='temon'){BB.temOn=BB.temOn===false;if(BB.temOn){if(!(BB.tems||[]).length)BB.tems=bbBlank().tems.slice();BB.car='tem';BB.cg='todos';BB.cq=''}}
   else if(a==='carcat'){BB.car=v;BB.cg='todos';BB.cq='';bbOpen='';BB.cdo=true}
