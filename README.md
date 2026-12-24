@@ -8,7 +8,7 @@ Es una sola página HTML, sin dependencias ni proceso de compilación. Se abre d
 
 - Portada, precios de referencia, colección y carrusel de productos.
 - Configurador paso a paso para decoraciones (ocasión, adorno, tamaño, colores, relleno, fecha y comuna).
-- Estudio del globo bobo en caja.
+- Estudio del globo bobo en caja, con carrusel de 89 peluches y 155 globos temáticos.
 - Taller libre para armar cajas y canastillos con globos, peluches y dulces.
 - Catálogo de peluches, cajas y canastillos en existencia, con fotos de referencia.
 - Carro de compras de ejemplo (sin pago real).
@@ -17,7 +17,9 @@ Es una sola página HTML, sin dependencias ni proceso de compilación. Se abre d
 
 ```
 index.html            La página completa (HTML, CSS y JavaScript)
-img/catalogo/         Fotos de referencia del catálogo (420 px, JPG)
+img/catalogo/          Fotos de referencia del catálogo (420 px, JPG)
+img/catalogo/peluches/ Peluches del globo bobo, pNNN.webp (89)
+img/catalogo/globos/   Globos temáticos del globo bobo, tNNN.webp (155)
 .nojekyll             Hace que GitHub Pages sirva los archivos tal cual
 ```
 
