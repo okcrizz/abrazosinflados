@@ -825,7 +825,9 @@ const LAMINA=[['rojo','Rojo','#e3342f','U-01'],['azul','Azul','#2d6fd0','U-02'],
 const UNI_SRC=k=>'img/catalogo/unidad/'+k+'.webp',LAMIMG={};
 /* colores antiguos sin foto: se muestran con el globo de la lámina más parecido */
 const LAMALIAS={rosa:'rosapastel',fucsia:'rosapastel',rosaviejo:'rosapastel',durazno:'naranja',burdeos:'rojo',verdelima:'verde',salvia:'verde',menta:'celeste',turquesa:'celeste',marino:'azul',morado:'violeta',lila:'violeta',blanco:'perla',arena:'perla',cafe:'naranja',g1:'rosapastel',g2:'celeste',g3:'amarillo'};
-const lamImg=id=>LAMIMG[id]||LAMIMG[LAMALIAS[id]];
+/* lámina 2 (2026-12-27): fotos propias para colores del inventario anterior y de los ejemplos (no se ofrecen al cliente) */
+const LAMEXTRA={rosa:'U-13',fucsia:'U-14',burdeos:'U-15',verdelima:'U-16',turquesa:'U-17',morado:'U-18',cafe:'U-19',rosaviejo:'U-20',lila:'U-21',durazno:'U-22',marino:'U-23',blanco:'U-24'};
+const lamImg=id=>LAMIMG[id]||LAMEXTRA[id]||LAMIMG[LAMALIAS[id]];
 LAMINA.forEach(([id,n,hex,img,ch])=>{let c=ALLCOLORS.find(x=>x.id===id);if(!c){c={id,n,hex,chrome:!!ch,inv:false};ALLCOLORS.push(c)}Object.assign(c,{n,hex,chrome:!!ch,lam:true});LAMIMG[id]=img});
 const COLORS=LAMINA.map(l=>ALLCOLORS.find(c=>c.id===l[0]));
 const COLOR=Object.fromEntries(ALLCOLORS.map(c=>[c.id,c]));
@@ -1005,13 +1007,15 @@ function buildPreview(o){
   if(b.bubble){
    const ft=b.fillType||(S.fill==='aire'?'confeti':S.fill);let dots='';
    for(let k=0;k<(b.big?9:5);k++){const a=rnd()*6.28,d=rnd()*.7*rx;const col=cols[(k+b.ci)%cols.length];
-    if(ft==='plumas')dots+=`<ellipse cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" rx="${rx*.22}" ry="${rx*.08}" transform="rotate(${k*37} ${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)})" fill="#fff" opacity=".9"/>`;
+    if(ft==='plumas'){if(k<1)dots+=`<image href="${UNI_SRC('PLU-01')}" x="${(cx-rx*.62).toFixed(1)}" y="${(cy-rx*.42).toFixed(1)}" width="${(rx*1.24).toFixed(1)}" height="${(rx*1.02).toFixed(1)}"/>`}
+    else if(0)dots+=`<ellipse cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" rx="${rx*.22}" ry="${rx*.08}" transform="rotate(${k*37} ${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)})" fill="#fff" opacity=".9"/>`;
     else if(ft==='mini')dots+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${rx*.2}" fill="${fillOf(col)}"/>`;
-    else if(ft==='sorpresa')dots+=k<1?`<path d="M${cx} ${cy-rx*.4}l${rx*.12} ${rx*.28} ${rx*.3} .0-${rx*.24} ${rx*.2} ${rx*.09} ${rx*.3}-${rx*.27}-${rx*.18}-${rx*.27} ${rx*.18} ${rx*.09}-${rx*.3}-${rx*.24}-${rx*.2} ${rx*.3}z" fill="${fillOf(cols[0])}"/>`:'';
+    else if(ft==='sorpresa')dots+=k<1?`<image href="${UNI_SRC('EST-01')}" x="${(cx-rx*.4).toFixed(1)}" y="${(cy-rx*.45).toFixed(1)}" width="${(rx*.8).toFixed(1)}" height="${(rx*.9).toFixed(1)}"/>`:'';
+    else if(0)dots+=k<1?`<path d="M${cx} ${cy-rx*.4}l${rx*.12} ${rx*.28} ${rx*.3} .0-${rx*.24} ${rx*.2} ${rx*.09} ${rx*.3}-${rx*.27}-${rx*.18}-${rx*.27} ${rx*.18} ${rx*.09}-${rx*.3}-${rx*.24}-${rx*.2} ${rx*.3}z" fill="${fillOf(cols[0])}"/>`:'';
     else dots+=`<rect x="${(cx+Math.cos(a)*d).toFixed(1)}" y="${(cy+Math.sin(a)*d).toFixed(1)}" width="${rx*.14}" height="${rx*.14}" fill="${fillOf(col)}" transform="rotate(${k*29} ${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)})"/>`}
    {const ub=ft==='confeti'?'UB-02':ft==='mini'?'UB-03':'UB-01',d2=ub==='UB-01'?dots:'';s+=`<image href="${UNI_SRC(ub+'-b')}" x="${(cx-rx*1.02).toFixed(1)}" y="${(cy-ry*1.02).toFixed(1)}" width="${(rx*2.04).toFixed(1)}" height="${(ry*2.04).toFixed(1)}" preserveAspectRatio="none"/>${d2}`}
   }else if(!b.dim&&lamImg(c.id)){/* globo real de la lámina (2026-12-27) */
-   const k2=rx/84,iw=172*k2,ih=225*k2*(ry/(rx*1.256));s+=`<image href="${UNI_SRC(lamImg(c.id)+'-b')}" x="${(cx-86*k2).toFixed(1)}" y="${(cy-ih*.47).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="none"/>`;
+   const k2=rx/84,iw=172*k2,ih=215*k2*(ry/(rx*1.256));s+=`<image href="${UNI_SRC(lamImg(c.id)+'-b')}" x="${(cx-86*k2).toFixed(1)}" y="${(cy-ih*.47).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="none"/>`;
   }else{
    const bfill=b.dim?'#c9d1e0':c.chrome?fillOf(c):(blU.add(c.hex),'url(#bl-'+c.hex.slice(1)+')');
    if(!b.dim&&!b.flat&&rx>5){const kk=(ry*.98).toFixed(1);s+=`<path d="M${(cx-rx*.09).toFixed(1)} ${(cy+ry*.97).toFixed(1)}L${(cx+rx*.09).toFixed(1)} ${(cy+ry*.97).toFixed(1)}L${(cx+rx*.17).toFixed(1)} ${(cy+ry*1.12).toFixed(1)}Q${cx.toFixed(1)} ${(cy+ry*1.18).toFixed(1)} ${(cx-rx*.17).toFixed(1)} ${(cy+ry*1.12).toFixed(1)}Z" fill="${bfill}" stroke="rgba(0,0,0,.2)" stroke-width=".5"/>`}
@@ -2074,29 +2078,33 @@ function bbScene(B,pre){
  const lay=[];
  if(B.cont.confeti){
   const ps=bbPos('confeti',cnt.confeti,seed);
-  ps.forEach((q,i)=>{const p=place(q),cp=pal.concat(['#d6ae45','#c3c8d0']),col=cp[i%cp.length],sz2=(2+q.w*2.8)*k;
+  ps.forEach((q,i)=>{if(i%6)return;const p=place(q),cs=(34+q.w*18)*k;lay.push([p[1]-100,`<image href="${UNI_SRC('CONF-01')}" x="${bbN(p[0]-cs/2)}" y="${bbN(p[1]-cs*.45)}" width="${bbN(cs)}" height="${bbN(cs*.89)}" transform="rotate(${bbN(q.z*360)} ${bbN(p[0])} ${bbN(p[1])})"/>`])});
+  if(0)ps.forEach((q,i)=>{const p=place(q),cp=pal.concat(['#d6ae45','#c3c8d0']),col=cp[i%cp.length],sz2=(2+q.w*2.8)*k;
    lay.push([p[1]-100,q.t>.55?`<circle cx="${bbN(p[0])}" cy="${bbN(p[1])}" r="${bbN(sz2)}" fill="${bbMetal(col,gd,pre)}" stroke="${bbSh(col,-.4)}" stroke-width=".5"/>`:`<rect x="${bbN(p[0]-sz2)}" y="${bbN(p[1]-sz2*.6)}" width="${bbN(sz2*2)}" height="${bbN(sz2*1.2)}" fill="${bbMetal(col,gd,pre)}" transform="rotate(${bbN(q.z*180)} ${bbN(p[0])} ${bbN(p[1])})"/>`])});
  }
  if(B.cont.plumas){
   const ps=bbPos('plumas',cnt.plumas,seed);
-  ps.forEach((q,i)=>{const p=place(q),col=pal[(i+1)%pal.length];
+  ps.forEach((q,i)=>{if(i%3)return;const p=place(q),fw2=(64+q.w*26)*k;lay.push([p[1]-40,`<image href="${UNI_SRC('PLU-01')}" x="${bbN(p[0]-fw2/2)}" y="${bbN(p[1]-fw2*.41)}" width="${bbN(fw2)}" height="${bbN(fw2*.82)}" transform="rotate(${bbN((q.z-.5)*60)} ${bbN(p[0])} ${bbN(p[1])})"/>`])});
+  if(0)ps.forEach((q,i)=>{const p=place(q),col=pal[(i+1)%pal.length];
    lay.push([p[1]-40,`<g transform="translate(${bbN(p[0])} ${bbN(p[1]+30*k)}) rotate(${bbN((q.z-.5)*150)}) scale(${bbN(k)})">${bbFeather(col,72+q.w*34,1)}</g>`])});
  }
  if(B.cont.flores){
   const ps=bbPos('flores',cnt.flores,seed);
-  ps.forEach((q,i)=>{const p=place(q),col=pal[(i+2)%pal.length],rr=(17+q.w*9)*k;
+  ps.forEach((q,i)=>{if(i%2)return;const p=place(q),fw2=(46+q.w*18)*k;lay.push([p[1]+10,`<image href="${UNI_SRC('FLOR-01')}" x="${bbN(p[0]-fw2/2)}" y="${bbN(p[1]-fw2*.43)}" width="${bbN(fw2)}" height="${bbN(fw2*.86)}" transform="rotate(${bbN((q.z-.5)*40)} ${bbN(p[0])} ${bbN(p[1])})"/>`])});
+  if(0)ps.forEach((q,i)=>{const p=place(q),col=pal[(i+2)%pal.length],rr=(17+q.w*9)*k;
    lay.push([p[1]+10,`<g transform="translate(${bbN(p[0])} ${bbN(p[1])}) rotate(${bbN(q.z*360)})">${bbFlower(col,rr)}</g>`])});
  }
  if(B.cont.minis){
   const ps=bbPos('minis',cnt.minis,seed);
   const pids=(B.pal.length?B.pal:['rosapastel']);
   ps.forEach((q,i)=>{const p=place(q),col=pal[i%pal.length],rr=(18+q.w*9)*k,pid=pids[i%pids.length];
-   if(lamImg(pid)){const sc=rr/84;lay.push([p[1],`<image href="${UNI_SRC(lamImg(pid)+'-b')}" x="${bbN(p[0]-86*sc)}" y="${bbN(p[1]-105*sc)}" width="${bbN(172*sc)}" height="${bbN(225*sc)}" transform="rotate(${bbN((q.z-.5)*50)} ${bbN(p[0])} ${bbN(p[1])})"/>`]);return}
+   if(lamImg(pid)){const sc=rr/84;lay.push([p[1],`<image href="${UNI_SRC(lamImg(pid)+'-b')}" x="${bbN(p[0]-86*sc)}" y="${bbN(p[1]-105*sc)}" width="${bbN(172*sc)}" height="${bbN(215*sc)}" transform="rotate(${bbN((q.z-.5)*50)} ${bbN(p[0])} ${bbN(p[1])})"/>`]);return}
    lay.push([p[1],`<g transform="translate(${bbN(p[0])} ${bbN(p[1])}) rotate(${bbN((q.z-.5)*50)})"><path d="M-3.4 ${bbN(rr*.96)} L3.4 ${bbN(rr*.96)} L0 ${bbN(rr*.96+7*k)}Z" fill="${bbSh(col,-.28)}"/><ellipse rx="${bbN(rr)}" ry="${bbN(rr*1.08)}" fill="${bbBall(col,gd,pre)}" stroke="${bbSh(col,-.35)}" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="${bbN(-rr*.36)}" cy="${bbN(-rr*.4)}" rx="${bbN(rr*.2)}" ry="${bbN(rr*.32)}" fill="#fff" opacity=".7" transform="rotate(28 ${bbN(-rr*.36)} ${bbN(-rr*.4)})"/></g>`])});
  }
  if(B.cont.estrellas){
   const ps=bbPos('estrellas',cnt.estrellas,seed);
-  ps.forEach((q,i)=>{const p=place(q),col=pal[(i+1)%pal.length],rr=(13+q.w*8)*k;
+  ps.forEach((q,i)=>{const p=place(q),rr=(13+q.w*8)*k;lay.push([p[1]+20,`<image href="${UNI_SRC('EST-01')}" x="${bbN(p[0]-rr)}" y="${bbN(p[1]-rr)}" width="${bbN(rr*2)}" height="${bbN(rr*2.23)}" transform="rotate(${bbN((q.z-.5)*70)} ${bbN(p[0])} ${bbN(p[1])})"/>`])});
+  if(0)ps.forEach((q,i)=>{const p=place(q),col=pal[(i+1)%pal.length],rr=(13+q.w*8)*k;
    lay.push([p[1]+20,`<g transform="translate(${bbN(p[0])} ${bbN(p[1])}) rotate(${bbN((q.z-.5)*70)})"><path d="${bbStar(rr)}" fill="${bbMetal(col,gd,pre)}" stroke="${bbSh(col,-.45)}" stroke-width=".8" stroke-linejoin="round"/><path d="M${bbN(-rr*.2)} ${bbN(-rr*.3)}L0 ${bbN(-rr*.8)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/></g>`])});
  }
  if(B.cont.peluche){const m=BBPELM[B.pel];
@@ -2121,7 +2129,7 @@ function bbScene(B,pre){
   ttxt+=`<text ${common} data-fit="bt" data-w="${bbN(w)}" fill="#000" fill-opacity=".18" transform="translate(1.3 1.6)"><textPath href="#${pre}tp" startOffset="50%">${esc(t)}</textPath></text><text ${common} data-fit="bt" data-w="${bbN(w)}" fill="${vfill}" stroke="${bbSh(vc,-.3)}" stroke-width=".6" stroke-opacity=".6"><textPath href="#${pre}tp" startOffset="50%">${esc(t)}</textPath></text>`;
  }
  const gloss=`<g pointer-events="none"><ellipse cx="${bbN(bx-rx*.46)}" cy="${bbN(by-ry*.42)}" rx="${bbN(rx*.15)}" ry="${bbN(ry*.3)}" fill="#fff" opacity=".6" filter="${blur}" transform="rotate(-24 ${bbN(bx-rx*.46)} ${bbN(by-ry*.42)})"/><path d="M${bbN(bx-rx*.8)} ${bbN(by-ry*.08)}C${bbN(bx-rx*.82)} ${bbN(by-ry*.5)} ${bbN(bx-rx*.55)} ${bbN(by-ry*.82)} ${bbN(bx-rx*.18)} ${bbN(by-ry*.92)}" stroke="#fff" stroke-width="${bbN(5*k)}" stroke-linecap="round" fill="none" opacity=".78" filter="${blur2}"/><ellipse cx="${bbN(bx-rx*.62)}" cy="${bbN(by-ry*.62)}" rx="${bbN(rx*.035)}" ry="${bbN(ry*.05)}" fill="#fff" opacity=".95" transform="rotate(-30 ${bbN(bx-rx*.62)} ${bbN(by-ry*.62)})"/><path d="M${bbN(bx+rx*.58)} ${bbN(by+ry*.52)}C${bbN(bx+rx*.4)} ${bbN(by+ry*.8)} ${bbN(bx+rx*.2)} ${bbN(by+ry*.88)} ${bbN(bx+rx*.1)} ${bbN(by+ry*.9)}" stroke="${tin?bbSh(tint,.5):'#cfe3f7'}" stroke-width="${bbN(4*k)}" stroke-linecap="round" fill="none" opacity=".7" filter="${blur2}"/><ellipse cx="${bbN(bx+rx*.52)}" cy="${bbN(by-ry*.5)}" rx="${bbN(rx*.07)}" ry="${bbN(ry*.14)}" fill="#fff" opacity=".22" filter="${blur}" transform="rotate(24 ${bbN(bx+rx*.52)} ${bbN(by-ry*.5)})"/></g>`;
- const balloon=`<ellipse cx="${bbN(bx+rx*.2)}" cy="${bbN(by+ry*.2)}" rx="${bbN(rx*1.05)}" ry="${bbN(ry*1.02)}" fill="#3b3050" opacity=".07" filter="${blur3}"/><path d="${bd}" fill="${gBack}"/><clipPath id="${pre}cb"><path d="${bd}"/></clipPath><g clip-path="url(#${pre}cb)">${inside}</g><path d="${bd}" fill="${gB}"/>${ttxt}${gloss}<path d="${bd}" fill="none" stroke="${tin?bbSh(tint,-.2):'#9fb0c4'}" stroke-opacity=".5" stroke-width="2.6"/><path d="${bd}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" transform="translate(${bbN(bx)} ${bbN(by)}) scale(.985) translate(${bbN(-bx)} ${bbN(-by)})"/>${kn}`;
+ const balloon=`<ellipse cx="${bbN(bx+rx*.2)}" cy="${bbN(by+ry*.2)}" rx="${bbN(rx*1.05)}" ry="${bbN(ry*1.02)}" fill="#3b3050" opacity=".07" filter="${blur3}"/><path d="${bd}" fill="${gBack}"/><clipPath id="${pre}cb"><path d="${bd}"/></clipPath><g clip-path="url(#${pre}cb)">${inside}</g><image href="${UNI_SRC('BOBO-34-b')}" x="${bbN(bx-rx*1.03)}" y="${bbN(by-ry*1.02)}" width="${bbN(rx*2.06)}" height="${bbN(ry*2.1)}" preserveAspectRatio="none" pointer-events="none"/>${ttxt}`;/* foto lámina 2 (2026-12-27); antes: gB, gloss, bordes y nudo dibujados */
  /* texto y lazo de la caja */
  let boxTx='';
  if(!EV&&B.boxText.trim()){
