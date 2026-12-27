@@ -822,7 +822,7 @@ const COLORS_INV=ALLCOLORS.filter(c=>c.inv).map(c=>Object.assign({},c));
 const LAMINA=[['rojo','Rojo','#e3342f','U-01'],['azul','Azul','#2d6fd0','U-02'],['amarillo','Amarillo','#f5d22c','U-03'],['verde','Verde','#1f9a57','U-04'],
  ['rosapastel','Rosa pastel','#f6b8c8','U-05'],['celeste','Celeste','#8cc6ec','U-06'],['violeta','Violeta','#a98ae0','U-07'],['naranja','Naranja','#f57c22','U-08'],
  ['dorado','Dorado cromado','#c9a44a','U-09',1],['rosegold','Oro rosa cromado','#c98a7c','U-10',1],['plata','Plata cromado','#bfc4cc','U-11',1],['perla','Blanco perla','#f1efe9','U-12']];
-const UNI_SRC=k=>'img/unidad/'+k+'.webp',LAMIMG={};
+const UNI_SRC=k=>'img/catalogo/unidad/'+k+'.webp',LAMIMG={};
 /* colores antiguos sin foto: se muestran con el globo de la lámina más parecido */
 const LAMALIAS={rosa:'rosapastel',fucsia:'rosapastel',rosaviejo:'rosapastel',durazno:'naranja',burdeos:'rojo',verdelima:'verde',salvia:'verde',menta:'celeste',turquesa:'celeste',marino:'azul',morado:'violeta',lila:'violeta',blanco:'perla',arena:'perla',cafe:'naranja',g1:'rosapastel',g2:'celeste',g3:'amarillo'};
 const lamImg=id=>LAMIMG[id]||LAMIMG[LAMALIAS[id]];
