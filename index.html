@@ -797,13 +797,13 @@ const STEPS=['Ocasión','Modalidad','Adorno','Tamaño','Colores y diseño','Rell
 
 const PALS=[['Fiesta tropical',['turquesa','amarillo','fucsia','verdelima']],['Azul y plata',['azul','celeste','plata']],['Burdeos y oro',['burdeos','rosa','rosegold','dorado']],['Morado y fucsia',['morado','fucsia','plata']],['Bosque',['verde','verdelima','cafe','dorado']]];
 const OCS=[
- {id:'cumple',n:'Cumpleaños o hito',pal:['fucsia','amarillo','turquesa','dorado']},
- {id:'aniv',n:'Aniversario',pal:['burdeos','rosa','dorado']},
- {id:'baby',n:'Baby shower o bautizo',pal:['celeste','rosa','plata']},
- {id:'reveal',n:'Revelación de sexo',pal:['rosa','celeste','dorado']},
+ {id:'cumple',n:'Cumpleaños o hito',pal:['rojo','amarillo','azul','dorado']},
+ {id:'aniv',n:'Aniversario',pal:['rojo','rosapastel','dorado']},
+ {id:'baby',n:'Baby shower o bautizo',pal:['celeste','rosapastel','plata']},
+ {id:'reveal',n:'Revelación de sexo',pal:['rosapastel','celeste','dorado']},
  {id:'grad',n:'Graduación',pal:['azul','dorado','plata']},
- {id:'boda',n:'Matrimonio o despedida de soltera',pal:['burdeos','rosegold','dorado']},
- {id:'quince',n:'15 años',pal:['morado','fucsia','plata']},
+ {id:'boda',n:'Matrimonio o despedida de soltera',pal:['perla','rosegold','dorado']},
+ {id:'quince',n:'15 años',pal:['violeta','rosapastel','plata']},
  {id:'otra',n:'Otra celebración',pal:[]}
 ];
 
@@ -816,7 +816,18 @@ const ALLCOLORS=[
  ['rosaviejo','Rosa viejo','#d89aa8'],['durazno','Durazno','#f5b79a'],['menta','Menta','#a9dcc4'],['salvia','Verde salvia','#8aa68a'],
  ['marino','Azul marino','#1b2f5c'],['lila','Lila','#c3a7e0'],['blanco','Blanco','#f8f8f6'],['arena','Arena','#e3d2b8'],['negro','Negro','#23262d']
 ].map(([id,n,hex,chrome,inv])=>({id,n,hex,chrome:!!chrome,inv:!!inv}));
-const COLORS=ALLCOLORS.filter(c=>c.inv);
+/* Inventario provisorio (pedido de Cristian, 2026-12-27): colores de la lámina "Catálogo de globos por unidad" (U-01 a U-12, 12").
+   Para volver al inventario anterior (Belina 23 cm), usar COLORS_INV en lugar de COLORS y quitar LAMINA. */
+const COLORS_INV=ALLCOLORS.filter(c=>c.inv).map(c=>Object.assign({},c));
+const LAMINA=[['rojo','Rojo','#e3342f','U-01'],['azul','Azul','#2d6fd0','U-02'],['amarillo','Amarillo','#f5d22c','U-03'],['verde','Verde','#1f9a57','U-04'],
+ ['rosapastel','Rosa pastel','#f6b8c8','U-05'],['celeste','Celeste','#8cc6ec','U-06'],['violeta','Violeta','#a98ae0','U-07'],['naranja','Naranja','#f57c22','U-08'],
+ ['dorado','Dorado cromado','#c9a44a','U-09',1],['rosegold','Oro rosa cromado','#c98a7c','U-10',1],['plata','Plata cromado','#bfc4cc','U-11',1],['perla','Blanco perla','#f1efe9','U-12']];
+const UNI_SRC=k=>'img/unidad/'+k+'.webp',LAMIMG={};
+/* colores antiguos sin foto: se muestran con el globo de la lámina más parecido */
+const LAMALIAS={rosa:'rosapastel',fucsia:'rosapastel',rosaviejo:'rosapastel',durazno:'naranja',burdeos:'rojo',verdelima:'verde',salvia:'verde',menta:'celeste',turquesa:'celeste',marino:'azul',morado:'violeta',lila:'violeta',blanco:'perla',arena:'perla',cafe:'naranja',g1:'rosapastel',g2:'celeste',g3:'amarillo'};
+const lamImg=id=>LAMIMG[id]||LAMIMG[LAMALIAS[id]];
+LAMINA.forEach(([id,n,hex,img,ch])=>{let c=ALLCOLORS.find(x=>x.id===id);if(!c){c={id,n,hex,chrome:!!ch,inv:false};ALLCOLORS.push(c)}Object.assign(c,{n,hex,chrome:!!ch,lam:true});LAMIMG[id]=img});
+const COLORS=LAMINA.map(l=>ALLCOLORS.find(c=>c.id===l[0]));
 const COLOR=Object.fromEntries(ALLCOLORS.map(c=>[c.id,c]));
 
 const STYLES={
@@ -998,7 +1009,9 @@ function buildPreview(o){
     else if(ft==='mini')dots+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${rx*.2}" fill="${fillOf(col)}"/>`;
     else if(ft==='sorpresa')dots+=k<1?`<path d="M${cx} ${cy-rx*.4}l${rx*.12} ${rx*.28} ${rx*.3} .0-${rx*.24} ${rx*.2} ${rx*.09} ${rx*.3}-${rx*.27}-${rx*.18}-${rx*.27} ${rx*.18} ${rx*.09}-${rx*.3}-${rx*.24}-${rx*.2} ${rx*.3}z" fill="${fillOf(cols[0])}"/>`:'';
     else dots+=`<rect x="${(cx+Math.cos(a)*d).toFixed(1)}" y="${(cy+Math.sin(a)*d).toFixed(1)}" width="${rx*.14}" height="${rx*.14}" fill="${fillOf(col)}" transform="rotate(${k*29} ${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)})"/>`}
-   s+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#fff" fill-opacity=".38" stroke="${fillOf(c)}" stroke-opacity=".9" stroke-width="1.6"/>${dots}`;
+   {const ub=ft==='confeti'?'UB-02':ft==='mini'?'UB-03':'UB-01',d2=ub==='UB-01'?dots:'';s+=`<image href="${UNI_SRC(ub+'-b')}" x="${(cx-rx*1.02).toFixed(1)}" y="${(cy-ry*1.02).toFixed(1)}" width="${(rx*2.04).toFixed(1)}" height="${(ry*2.04).toFixed(1)}" preserveAspectRatio="none"/>${d2}`}
+  }else if(!b.dim&&lamImg(c.id)){/* globo real de la lámina (2026-12-27) */
+   const k2=rx/84,iw=172*k2,ih=225*k2*(ry/(rx*1.256));s+=`<image href="${UNI_SRC(lamImg(c.id)+'-b')}" x="${(cx-86*k2).toFixed(1)}" y="${(cy-ih*.47).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="none"/>`;
   }else{
    const bfill=b.dim?'#c9d1e0':c.chrome?fillOf(c):(blU.add(c.hex),'url(#bl-'+c.hex.slice(1)+')');
    if(!b.dim&&!b.flat&&rx>5){const kk=(ry*.98).toFixed(1);s+=`<path d="M${(cx-rx*.09).toFixed(1)} ${(cy+ry*.97).toFixed(1)}L${(cx+rx*.09).toFixed(1)} ${(cy+ry*.97).toFixed(1)}L${(cx+rx*.17).toFixed(1)} ${(cy+ry*1.12).toFixed(1)}Q${cx.toFixed(1)} ${(cy+ry*1.18).toFixed(1)} ${(cx-rx*.17).toFixed(1)} ${(cy+ry*1.12).toFixed(1)}Z" fill="${bfill}" stroke="rgba(0,0,0,.2)" stroke-width=".5"/>`}
@@ -1802,6 +1815,8 @@ const bbSrc=(t,k)=>'img/catalogo/'+(t==='pel'?'peluches':t==='env'?'envases':'gl
 /* Taller libre: los peluches son las mismas fotos del catálogo del globo bobo */
 BBPELS.forEach(([k,n,w,h])=>{const H=150,W=H*w/h,id='bp_'+k,src=bbSrc('pel',k);IT[id]={cat:'peluches',n,p:BBPLP,c:'blanco',y:330,inb:1,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="-80" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
 /* Taller libre: globos temáticos = mismo catálogo de fotos del globo bobo (pedido de Cristian, 2026-12-22) */
+/* globos por unidad de la lámina (2026-12-27) */
+[...LAMINA.map(l=>[l[3],'Globo '+l[1].toLowerCase()+' 12"',1500,172,289]),['UB-01','Burbuja cristal lisa 24"',6000,216,288],['UB-02','Burbuja con confeti 24"',8500,214,287],['UB-03','Burbuja con mini globos 24"',8500,215,286],['UB-04','Burbuja con luces LED 24"',8500,218,289]].forEach(([k,n,p,w,h])=>{const H=k.startsWith('UB')?190:150,W=H*w/h,id='bu_'+k,src=UNI_SRC(k);IT[id]={cat:'globos',n,p,c:'blanco',y:150,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="${(-H*.36).toFixed(1)}" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
 BBTEMS.forEach(([k,n,w,h])=>{const H=120,W=H*w/h,id='bt_'+k,src=bbSrc('tem',k);IT[id]={cat:'globos',n:n,p:BBTEMP,c:'blanco',y:150,ph:1,img:src,draw:()=>`<image href="${src}" x="${(-W/2).toFixed(1)}" y="${(-H/2).toFixed(1)}" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>`};PARTS[id]=[]});
 const BBGRP={pel:[['todos','Todos'],['osos','Osos'],['gatos','Gatos'],['perros','Perros'],['otros','Otros']],tem:[['todos','Todos'],['cumple','Cumpleaños'],['amor','Amor'],['frases','Frases y letras'],['animales','Animales'],['vehiculos','Vehículos y juegos'],['bebe','Bebé'],['formas','Formas y más']],env:[['todos','Todas'],['corazon','Corazón'],['rect','Rectangulares y cuadradas'],['redonda','Redondas y ovaladas'],['canasto','Canastos'],['bolsa','Bolsas']]};
 const BBTEMMAX=3,bbTL=B=>B.temOn===false?[]:(B.tems||[]).filter(k=>BBTEMM[k]).slice(0,BBTEMMAX);
@@ -1809,7 +1824,7 @@ const BBBG={crema:'#fbf1e2',rosa:'#fbe3ec',cielo:'#e2eefb',menta:'#dff4ea',lila:
 const BBRS={rizada:['Rizada','Fina y con rulos'],saten:['Satén','Ancha y lisa'],mixta:['Mixta','Rizadas y de satén']};
 const bbBlank=()=>({off:{},sel:'',tab:'base',env:BBENV0,shape:'cuadrada',bsize:'M',tex:'mate',bc:'rosa',fill:'viruta',fc:'crema',band:true,bandc:'blanco',boxText:'',
  inch:34,tint:'clear',bg:'crema',
- cont:{peluche:true,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pel:'p264',tems:['t172','t184'],temOn:true,car:'pel',cg:'todos',cq:'',pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosa','turquesa','amarillo'],amount:62,
+ cont:{peluche:true,minis:true,plumas:false,confeti:true,flores:false,estrellas:false},pel:'p264',tems:['t172','t184'],temOn:true,car:'pel',cg:'todos',cq:'',pc:'camel',pacc:'monio',paccc:'dorado',pal:['rosapastel','celeste','amarillo'],amount:62,
  ribStyle:'rizada',ribN:6,ribCols:['rosa','dorado','blanco'],len:120,knotBow:true,knotBowc:'dorado',tassel:false,tasselc:'rosa',
  text:'Feliz cumple',font:'script',vc:'dorado',tsize:100,msg:''});
 let BB=bbBlank();
@@ -2074,7 +2089,9 @@ function bbScene(B,pre){
  }
  if(B.cont.minis){
   const ps=bbPos('minis',cnt.minis,seed);
-  ps.forEach((q,i)=>{const p=place(q),col=pal[i%pal.length],rr=(18+q.w*9)*k;
+  const pids=(B.pal.length?B.pal:['rosapastel']);
+  ps.forEach((q,i)=>{const p=place(q),col=pal[i%pal.length],rr=(18+q.w*9)*k,pid=pids[i%pids.length];
+   if(lamImg(pid)){const sc=rr/84;lay.push([p[1],`<image href="${UNI_SRC(lamImg(pid)+'-b')}" x="${bbN(p[0]-86*sc)}" y="${bbN(p[1]-105*sc)}" width="${bbN(172*sc)}" height="${bbN(225*sc)}" transform="rotate(${bbN((q.z-.5)*50)} ${bbN(p[0])} ${bbN(p[1])})"/>`]);return}
    lay.push([p[1],`<g transform="translate(${bbN(p[0])} ${bbN(p[1])}) rotate(${bbN((q.z-.5)*50)})"><path d="M-3.4 ${bbN(rr*.96)} L3.4 ${bbN(rr*.96)} L0 ${bbN(rr*.96+7*k)}Z" fill="${bbSh(col,-.28)}"/><ellipse rx="${bbN(rr)}" ry="${bbN(rr*1.08)}" fill="${bbBall(col,gd,pre)}" stroke="${bbSh(col,-.35)}" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="${bbN(-rr*.36)}" cy="${bbN(-rr*.4)}" rx="${bbN(rr*.2)}" ry="${bbN(rr*.32)}" fill="#fff" opacity=".7" transform="rotate(28 ${bbN(-rr*.36)} ${bbN(-rr*.4)})"/></g>`])});
  }
  if(B.cont.estrellas){
@@ -2361,17 +2378,17 @@ function initBobo(){
 /* ============ Tienda: productos, carro, menús, animaciones ============ */
 const PRODS={
  bobo:{tag:'Regalo',n:'Globo bobo en caja',d:'Globo transparente relleno, sobre una caja base con textura, cintas y tu frase en vinilo.',bul:['Tú diseñas caja, relleno, peluche y cintas','Frase en vinilo incluida','Retiro en el taller o despacho'],act:'bobo',c1:'#ffc2da',c2:'#c9b8ff'},
- guirnalda_a:{tag:'Para llevar',bul:['Armada en el taller, lista para colgar','Colores a tu elección','Retiro o entrega a domicilio'],spec:{size:2.4,colors:['celeste','turquesa','plata','rosa'],style:'organico'},c1:'#b9ccff',c2:'#ffd1e3'},
- arco:{tag:'Evento',bul:['Montaje en tu evento','Estructura incluida','1 semana de anticipación y 50 % de anticipo'],spec:{size:4,colors:['verde','verdelima','amarillo','dorado'],style:'organico'},c1:'#cfe0cc',c2:'#f1e4c8'},
- backdrop:{tag:'Evento',bul:['Fondo de fotos desde 2 × 2 m','Estructura incluida','Montaje y retiro por nosotros'],spec:{size:'25',colors:['morado','fucsia','rosa','plata'],style:'espiral'},c1:'#d6bcff',c2:'#ffd1e3'},
+ guirnalda_a:{tag:'Para llevar',bul:['Armada en el taller, lista para colgar','Colores a tu elección','Retiro o entrega a domicilio'],spec:{size:2.4,colors:['celeste','azul','plata','rosapastel'],style:'organico'},c1:'#b9ccff',c2:'#ffd1e3'},
+ arco:{tag:'Evento',bul:['Montaje en tu evento','Estructura incluida','1 semana de anticipación y 50 % de anticipo'],spec:{size:4,colors:['verde','amarillo','dorado'],style:'organico'},c1:'#cfe0cc',c2:'#f1e4c8'},
+ backdrop:{tag:'Evento',bul:['Fondo de fotos desde 2 × 2 m','Estructura incluida','Montaje y retiro por nosotros'],spec:{size:'25',colors:['violeta','rosapastel','plata'],style:'espiral'},c1:'#d6bcff',c2:'#ffd1e3'},
  stack:{tag:'Para llevar',bul:['Número o letra en látex y foil','Tres tamaños','Retiro o despacho'],spec:{size:'M',colors:['azul','dorado'],style:'organico',text:'30'},c1:'#ffe39c',c2:'#b9ccff'},
  centro:{tag:'Para tu mesa',bul:['Pequeño arreglo con base','De 1 a 12 centros','Ideal para mesas de invitados'],spec:{size:4,colors:['verde','amarillo','dorado'],style:'organico'},c1:'#b5f0da',c2:'#ffe39c'},
- bubble:{tag:'Regalo',bul:['Globo transparente con algo dentro','Confeti, plumas o sorpresa','De 1 a 12 globos'],spec:{size:3,colors:['rosa','turquesa','dorado'],style:'organico',fill:'confeti'},c1:'#ffc2da',c2:'#a8e8ff'},
- mosaico:{tag:'Para llevar',bul:['Marco relleno de globos','Número o letra a elección','Desde 0,9 m de alto'],spec:{size:'90',colors:['fucsia','rosa','dorado'],style:'organico',text:'8'}},
+ bubble:{tag:'Regalo',bul:['Globo transparente con algo dentro','Confeti, plumas o sorpresa','De 1 a 12 globos'],spec:{size:3,colors:['rosapastel','celeste','dorado'],style:'organico',fill:'confeti'},c1:'#ffc2da',c2:'#a8e8ff'},
+ mosaico:{tag:'Para llevar',bul:['Marco relleno de globos','Número o letra a elección','Desde 0,9 m de alto'],spec:{size:'90',colors:['rosapastel','violeta','dorado'],style:'organico',text:'8'}},
  cortina:{tag:'Evento',bul:['Globos colgando a distintas alturas','Sin helio, estructura incluida','1 semana de anticipación y 50 % de anticipo'],spec:{size:3,colors:['celeste','plata'],style:'espiral'},c1:'#e3e8f4',c2:'#c3c8d0'},
  columnas:{tag:'Evento',bul:['Columnas de 2,2 m','Base incluida','Se montan en tu evento'],spec:{size:2,colors:['celeste','azul','plata'],style:'espiral'}},
- aro:{tag:'Evento',bul:['Aro completo o medio aro','Estructura incluida','Desde 1,5 m'],spec:{size:'c20',colors:['turquesa','amarillo','dorado'],style:'organico'}},
- guirnalda_b:{tag:'Evento',bul:['Larga, de 3 a 10 m','La colgamos y la desmontamos','Para fachadas y salones'],spec:{size:5,colors:['morado','rosa','fucsia'],style:'organico'}}
+ aro:{tag:'Evento',bul:['Aro completo o medio aro','Estructura incluida','Desde 1,5 m'],spec:{size:'c20',colors:['celeste','amarillo','dorado'],style:'organico'}},
+ guirnalda_b:{tag:'Evento',bul:['Larga, de 3 a 10 m','La colgamos y la desmontamos','Para fachadas y salones'],spec:{size:5,colors:['violeta','rosapastel'],style:'organico'}}
 };
 const pn=id=>PRODS[id].n||ITEMS[id].n, pd=id=>PRODS[id].d||ITEMS[id].d;
 function prodFrom(k){const it=ITEMS[k],s=it.size;if(s.type==='range')return Math.round(s.min*s.per+(it.flat||0));if(s.type==='opts')return Math.min(...s.opts.map(o=>o.p));return s.min*s.per}
